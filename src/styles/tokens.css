@@ -1,0 +1,72 @@
+/*
+ * SanSan design tokens. Màu được kiểm tra tương phản (xem docs/QA_REPORT.md).
+ * Light: porcelain / ink navy / sapphire. Dark được thiết kế riêng (không đảo màu).
+ */
+:root {
+  --font-sans: 'Be Vietnam Pro', Inter, system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+  --font-mono: ui-monospace, 'SF Mono', Menlo, Consolas, monospace;
+
+  --bg: #f5f7fb;
+  --surface: #ffffff;
+  --surface-2: #eef2f9;
+  --surface-3: #e3e9f4;
+  --ink: #14233d;
+  --ink-2: #3d4b63; /* chữ phụ: 8.2:1 trên --bg */
+  --ink-3: #5a6780; /* chữ mờ: 5.3:1 trên --bg */
+  --line: #d6deeb;
+  --line-strong: #b4c0d4;
+
+  --accent: #2f64ef; /* sapphire: 5.0:1 trên trắng, 4.7:1 trên --bg */
+  --accent-strong: #1f4fd0;
+  --accent-soft: #e5edff;
+  --on-accent: #ffffff;
+
+  --positive: #0b7a6f; /* teal: 5.2:1 trên trắng */
+  --positive-soft: #dcf4f0;
+  --review: #8a5300; /* amber đậm cho chữ: 5.7:1 trên --review-soft */
+  --review-soft: #fff1d6;
+  --review-line: #f0b44a;
+  --danger: #b42318;
+  --danger-soft: #fde7e5;
+  --tally: #d6336c; /* đèn tally – chỉ trang trí nhỏ */
+
+  --radius-s: 8px;
+  --radius: 12px;
+  --radius-l: 18px;
+  --shadow-1: 0 1px 2px rgba(20, 35, 61, 0.06), 0 1px 1px rgba(20, 35, 61, 0.04);
+  --shadow-2: 0 6px 24px rgba(20, 35, 61, 0.1);
+  --focus: 0 0 0 3px #ffffff, 0 0 0 5px var(--accent);
+
+  --sidebar-w: 240px;
+  --reading: 70ch;
+  --tap: 44px;
+  --ease: cubic-bezier(0.2, 0.7, 0.2, 1);
+  color-scheme: light;
+}
+
+:root[data-theme='dark'] {
+  --bg: #0d1524;
+  --surface: #141f33;
+  --surface-2: #1a2740;
+  --surface-3: #22314e;
+  --ink: #e7ecf6;
+  --ink-2: #b8c3d8;
+  --ink-3: #93a1bb; /* 7.0:1 trên --bg */
+  --line: #26365a;
+  --line-strong: #3a4e78;
+  --accent: #86a8ff; /* 7.9:1 trên --bg */
+  --accent-strong: #a9c1ff;
+  --accent-soft: #1d2d55;
+  --on-accent: #0d1524;
+  --positive: #5fd4c4;
+  --positive-soft: #11343a;
+  --review: #f2b84b;
+  --review-soft: #3a2c10;
+  --review-line: #a77418;
+  --danger: #ff8a80;
+  --danger-soft: #3d1a1a;
+  --shadow-1: 0 1px 2px rgba(0, 0, 0, 0.4);
+  --shadow-2: 0 8px 30px rgba(0, 0, 0, 0.45);
+  --focus: 0 0 0 3px var(--bg), 0 0 0 5px var(--accent);
+  color-scheme: dark;
+}
