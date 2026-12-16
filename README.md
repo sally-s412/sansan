@@ -10,6 +10,7 @@ Chạy hoàn toàn trên trình duyệt. Không cần tài khoản, máy chủ h
 - **Lộ trình** – 12 học phần, 4 lộ trình (tổng quan, phóng viên/biên tập, sản xuất truyền hình, quản lý sản xuất). 12 bài ưu tiên có mục tiêu, kiến thức, thuật ngữ, ví dụ phân tích, lỗi thường gặp, quiz có giải thích, bài tập có rubric và bài mẫu.
 - **Tòa soạn** – 14 vai trò, 4 luồng công việc (tin, tọa đàm, trực tiếp, số) với chi tiết từng bước.
 - **Thực hành** – pitch, bảng dữ kiện/xác minh, kế hoạch phỏng vấn, shot list + kịch bản hai cột, rundown (tự cộng, front/back-time, CSV), kế hoạch sản xuất (lịch, phụ thuộc, rủi ro, ngân sách VND), 3 tình huống mô phỏng, hồ sơ capstone xuất Markdown/JSON.
+- **Ôn thi viên chức** – 122 câu kiến thức chung từ các nguồn đối chiếu, 76 câu tiếng Anh, 7 đề luyện viết, 6 câu phỏng vấn; thi thử 60 phút, ôn câu sai/đã lưu, tự lưu bài viết và rubric. Xem [tài liệu ôn thi](docs/EXAM_PREP.md).
 - **Sổ tay** – ghi chú, bài đã lưu, thuật ngữ, bài làm, nguồn.
 - Tìm kiếm toàn cục (Ctrl/Cmd + K hoặc `/`), gõ không dấu vẫn tìm được.
 - Giao diện sáng/tối, dùng được bằng bàn phím, bottom nav trên điện thoại.

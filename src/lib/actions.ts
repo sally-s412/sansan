@@ -169,6 +169,7 @@ export const actions = {
     store.update((d) => {
       const fresh: AppData = { ...d, progress: {}, notes: [], bookmarks: [], submissions: [], scenarioRuns: [], projects: [], activeProjectId: null, onboarding: { done: false, skipped: false, goal: '', background: '', hoursPerWeek: '', pathId: '' } }
       Object.assign(d, fresh)
+      delete d.examPrep
     })
   },
 }
