@@ -42,3 +42,8 @@ Thay đổi theo route. Không route cũ nào bị xóa; dữ liệu học tập
 ## Kiểm thử & công cụ
 - `src/lib/exam.test.ts` (22 test mới), `scripts/exam-audit.mjs` mở rộng, `scripts/e2e/qa.mjs` (E2E nhiều kích thước, sáng/tối, luồng thi, hết giờ, hai tab, offline), `scripts/contrast-check.mjs`, `scripts/make-icons.mjs`, `scripts/build-forms.mjs`.
 - `scripts/qa-exam.mjs` (QA của giao diện ôn thi cũ) được thay bằng `scripts/e2e/qa.mjs`.
+
+## Đợt 2 (16/12/2026)
+- Ngân hàng đề: Kiến thức chung 205 → **315** câu (+110: Luật Viên chức, TT24, NĐ 232/233/234, Luật Báo chí 126/2025 qua OCR đã soát, Hiến pháp, QĐ 16 về VOV); Tiếng Anh 180 → **300** câu (+6 bài đọc, +4 đoạn điền từ). Thêm đề cố định **KTC-04, KTC-05, TA-04, TA-05** (đề cũ không đổi).
+- Vòng 2: **chấm thử bằng AI** tùy chọn qua `/api/grade` (Vercel Function, khóa chỉ ở máy chủ, cần mã truy cập, hỏi đồng ý mỗi lần, kết quả không lưu). Cài đặt có ô nhập mã và nút kiểm tra máy chủ.
+- `vercel.json`: rewrite SPA loại trừ `/api/`; service worker bỏ qua `/api/`.

@@ -25,7 +25,7 @@ self.addEventListener('fetch', (event) => {
   if (req.method !== 'GET') return
   const url = new URL(req.url)
   if (url.origin !== self.location.origin) return
-  if (url.pathname === '/sw.js') return
+  if (url.pathname === '/sw.js' || url.pathname.startsWith('/api/')) return
 
   // Điều hướng (deep link như /on-thi/phong-thi): ưu tiên mạng để luôn có HTML khớp chunk mới;
   // mạng chậm/mất thì dùng index.html đã cache của CHÍNH phiên bản này (khớp với chunk trong cache).

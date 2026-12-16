@@ -6,6 +6,7 @@ import { SOURCES } from '../content/sources'
 import { actions } from '../lib/actions'
 import { backupJson, download } from '../lib/exporters'
 import { setTheme, useTheme, type ThemePref } from '../lib/prefs'
+import { getGradeToken, gradeStatus, setGradeToken } from '../lib/aiGrade'
 import { parseBackup, SCHEMA_VERSION } from '../lib/schema'
 import { store } from '../lib/store'
 import { ConfirmDialog, Notice, SaveIndicator, useDocumentTitle, useToast } from '../components/ui'
@@ -21,6 +22,8 @@ export function SettingsPage() {
   const [pending, setPending] = useState<AppData | null>(null)
   const [errors, setErrors] = useState<string[] | null>(null)
   const [resetOpen, setResetOpen] = useState(false)
+  const [gradeToken, setTokenInput] = useState(getGradeToken)
+  const [aiStatus, setAiStatus] = useState<string | null>(null)
 
   const onFile = async (f: File | undefined) => {
     setErrors(null)
@@ -72,12 +75,24 @@ export function SettingsPage() {
       </section>
 
       <section className="card stack section">
+        <h2 style={{ fontSize: '1.15rem' }}>Chấm thử bài viết bằng AI (tùy chọn)</h2>
+        <p className="small">Tính năng chỉ chạy khi chủ ứng dụng đã bật trên máy chủ và đưa bạn <b>mã truy cập</b>. Khóa API nằm ở máy chủ, không bao giờ ở trình duyệt. Mỗi lần chấm đều hỏi bạn đồng ý trước khi gửi bài.</p>
+        <label className="small" htmlFor="grade-token">Mã truy cập chấm AI</label>
+        <div className="row">
+          <input id="grade-token" className="input" type="password" autoComplete="off" value={gradeToken} onChange={(e) => setTokenInput(e.target.value)} placeholder="Dán mã do chủ ứng dụng cung cấp" />
+          <button className="btn" aria-label="Lưu mã truy cập" onClick={() => { setGradeToken(gradeToken); toast(gradeToken.trim() ? 'Đã lưu mã trên thiết bị này.' : 'Đã xóa mã.') }}>Lưu</button>
+          <button className="btn btn-ghost" onClick={() => { setAiStatus('Đang kiểm tra…'); void gradeStatus().then((s) => setAiStatus(s === 'on' ? 'Máy chủ đã bật chấm AI.' : s === 'off' ? 'Máy chủ chưa bật chấm AI.' : 'Không kết nối được máy chủ chấm (cần mạng).')) }}>Kiểm tra máy chủ</button>
+        </div>
+        {aiStatus && <p className="small muted" role="status">{aiStatus}</p>}
+      </section>
+
+      <section className="card stack section">
         <h2 style={{ fontSize: '1.15rem' }}>Về {BRAND.fullName}</h2>
         <p>{BRAND.tagline}. {BRAND.disclaimer}</p>
         <ul className="small">
           <li>{MODULES.length} học phần trong bản đồ; {learnableLessons().length}/{LESSONS.length} bài có nội dung để học; <b>{readyLessons().length}</b> bài đã đối chiếu nguồn.</li>
           <li>{SOURCES.length} nguồn trong sổ đăng ký; {SOURCES.filter((s) => s.accessStatus === 'verified').length} nguồn đã đọc được ở đợt xây dựng này.</li>
-          <li>Không dùng AI để học các nội dung cốt lõi; app không yêu cầu API key.</li>
+          <li>Không dùng AI để học các nội dung cốt lõi; app không yêu cầu API key. Chấm thử bằng AI là tùy chọn, tắt mặc định.</li>
           <li>Logo, tên trường/đài/hãng tin chỉ xuất hiện dưới dạng tên nguồn được dẫn link, không hàm ý hợp tác.</li>
         </ul>
       </section>

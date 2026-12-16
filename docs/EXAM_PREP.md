@@ -19,31 +19,31 @@ VTC News: BTV hạng III (vòng 2: biên tập), PV hạng III (phóng viên), C
 
 | | Tổng | VERIFIED | NEEDS_REVIEW | Đề cố định |
 |---|---|---|---|---|
-| Kiến thức chung | 205 | 204 | 1 (`law-TD-2`: chưa đối chiếu được "60 phút" với bản ký số NĐ 259) | KTC-01, KTC-02, KTC-03 |
-| Tiếng Anh | 180 | 180 | 0 | TA-01, TA-02, TA-03 |
+| Kiến thức chung | 315 | 314 | 1 (`law-TD-2`: chưa đối chiếu được "60 phút" với bản ký số NĐ 259) | KTC-01 … KTC-05 |
+| Tiếng Anh | 300 | 300 | 0 | TA-01 … TA-05 |
 
 Mỗi câu: ID ổn định, chủ đề, căn cứ (pháp luật), 4 phương án/1 đáp án, giải thích, trạng thái, độ khó 1–3 (ước lượng của người biên soạn, không phải số đo thống kê), loại nhận thức, phiên bản, `verifiedAt` (pháp luật), `groupId` cho bài đọc/điền từ. Câu NEEDS_REVIEW không vào đề tính điểm hay phiên luyện mới. Đáp án đúng không dài bất thường (kiểm tự động) và vị trí đáp án cân bằng.
 
-## Ma trận đề mô phỏng và backlog
+## Ma trận đề mô phỏng
 
 Kiến thức chung (60 câu):
 
-| Nhóm | Chủ đề | Câu/đề | VERIFIED | Đủ cho | Thiếu để đủ 5 đề |
+| Nhóm | Chủ đề | Câu/đề | VERIFIED | Cần cho 5 đề | Đủ cho |
 |---|---|---|---|---|---|
-| Luật Viên chức 2025 | VC | 28 | 100 | 3 | 40 |
-| Tuyển dụng & quy chế thi | TD, TT24 | 8 | 25 | 3 | 15 |
-| Vị trí việc làm, đánh giá, kỷ luật | VT, DG, KL | 9 | 31 | 3 | 14 |
-| Pháp luật báo chí | BC | 7 | 22 | 3 | 13 |
-| Hiến pháp & tổ chức bộ máy | HP, CP | 5 | 15 | 3 | 10 |
-| Chủ trương, đường lối & tổ chức ngành | NQ14, VOV | 3 | 11 | 3 | 4 |
+| Luật Viên chức 2025 | VC | 28 | 140 | 140 | 5 |
+| Tuyển dụng & quy chế thi | TD, TT24 | 8 | 40 | 40 | 5 |
+| Vị trí việc làm, đánh giá, kỷ luật | VT, DG, KL | 9 | 47 | 45 | 5 |
+| Pháp luật báo chí | BC | 7 | 41 | 35 | 5 |
+| Hiến pháp & tổ chức bộ máy | HP, CP | 5 | 28 | 25 | 5 |
+| Chủ trương, đường lối & tổ chức ngành | NQ14, VOV | 3 | 18 | 15 | 5 |
 
-Tiếng Anh (60 câu): Ngữ pháp 16 (48 câu → 3 đề, thiếu 32) · Từ vựng 14 (42 → 3, thiếu 28) · Nhận diện lỗi 8 (24 → 3, thiếu 16) · Đọc hiểu 3 bài × 4 (36 → 3, thiếu 24) · Điền từ 2 đoạn × 5 (30 → 3, thiếu 20).
+Tiếng Anh (60 câu): Ngữ pháp 16 (80 câu → 5 đề) · Từ vựng 14 (70 → 5) · Nhận diện lỗi 8 (40 → 5) · Đọc hiểu 3 bài × 4 (15 bài, 60 câu → 5) · Điền từ 2 đoạn × 5 (10 đoạn, 50 câu → 5).
 
-**Mục tiêu 5 đề cố định/môn chưa đạt.** Backlog: Kiến thức chung cần thêm **96** câu VERIFIED đúng phân bổ (ưu tiên Luật Báo chí — bản PDF hiện là ảnh scan, cần bản văn bản để đối chiếu); Tiếng Anh cần thêm **120** câu. Khi đủ, chạy `node scripts/build-forms.mjs --date=YYYY-MM-DD` để **thêm** đề mới (không sửa đề đã phát hành). "Đề luyện ngẫu nhiên" được ghi rõ, không phải đề độc lập.
+**Đã đủ 5 đề cố định/môn** (KTC-04/05, TA-04/05 sinh ngày 16/12/2026; đề 01–03 không đổi). Đợt bổ sung dùng: Luật Viên chức (văn bản HTML), Thông tư 24 (PDF ký số), trang hướng dẫn NĐ 232/233/234, **Luật Báo chí 126/2025 (OCR bản scan bằng Tesseract tiếng Việt, đã soát tay từng câu dùng)**, Hiến pháp VBHN, bài VOV.VN về QĐ 16. Thêm đề mới: chạy `node scripts/build-forms.mjs --date=YYYY-MM-DD` — script chỉ **thêm** đề, không sửa đề đã phát hành. "Đề luyện ngẫu nhiên" được ghi rõ, không phải đề độc lập.
 
 ## Vòng 2
 
-6 đề tổng hợp 180′ (W06 chung; W08 BTV VTC; W09 PV; W10 phát thanh VOV; W11 chuyên viên tổng hợp; W12 bản quyền) có tài liệu, phần thi, điểm từng phần, rubric 100 và bài mẫu; 16 bài kỹ năng 15–45′; 24 câu phỏng vấn có gợi ý, tiêu chí Hội đồng thường chú ý và câu hỏi nối tiếp; rubric phỏng vấn 100 điểm (SanSan đề xuất). Tự chấm — **không có chấm AI** (cần backend bảo mật và PO phê duyệt; không đặt API key ở frontend). Ghi âm: không làm.
+6 đề tổng hợp 180′ (W06 chung; W08 BTV VTC; W09 PV; W10 phát thanh VOV; W11 chuyên viên tổng hợp; W12 bản quyền) có tài liệu, phần thi, điểm từng phần, rubric 100 và bài mẫu; 16 bài kỹ năng 15–45′; 24 câu phỏng vấn có gợi ý, tiêu chí Hội đồng thường chú ý và câu hỏi nối tiếp; rubric phỏng vấn 100 điểm (SanSan đề xuất). Tự chấm theo rubric là mặc định. **Chấm thử bằng AI (tùy chọn, tắt mặc định)**: Vercel Function `api/grade.ts` gọi Claude (`claude-opus-5-5`, structured output theo rubric của đề, có fallback phía máy chủ khi mô hình từ chối); khóa chỉ ở biến môi trường máy chủ `ANTHROPIC_API_KEY`, truy cập cần `SANSAN_GRADE_TOKEN` (≥ 12 ký tự) mà người học nhập ở Cài đặt; mỗi lần gửi đều hỏi đồng ý; giới hạn 20.000 ký tự; kết quả không lưu, chỉ điền vào ô tự chấm khi người học bấm. Chưa chấm AI cho phỏng vấn. Ghi âm: không làm.
 
 ## Học và thi thử
 

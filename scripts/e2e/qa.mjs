@@ -119,7 +119,8 @@ for (const theme of ['light', 'dark']) for (const [w, h] of WIDTHS) {
   await page.goto(BASE + '/', { waitUntil: 'networkidle' })
   await page.clock.fastForward(61 * 60_000)
   await page.goto(BASE + '/on-thi', { waitUntil: 'networkidle' })
-  await page.waitForTimeout(500)
+  // Chờ điều hướng thay vì ngủ cố định 500 ms (trước đây chập chờn khi máy chậm).
+  await page.waitForURL('**/ket-qua/**', { timeout: 8000 }).catch(() => {})
   check('mở lại sau hạn: tự nộp và chuyển tới kết quả', page.url().includes('/ket-qua/'))
   await ctx.close()
 }

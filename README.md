@@ -105,6 +105,14 @@ Xem `docs/CONTENT_GUIDELINES.md`. Tóm tắt: sửa file trong `src/content/`, c
 - Đối chiếu nguồn (bị chặn mạng trong đợt xây dựng).
 - Phần pháp luật Việt Nam của M02.
 - Xuất PDF (dùng In của trình duyệt hoặc Markdown).
-- Đủ 5 đề cố định mỗi môn: hiện 3 (xem `docs/EXAM_PREP.md` — backlog câu hỏi).
-- Chấm bài viết/phỏng vấn bằng AI: chưa làm (cần backend bảo mật và phê duyệt PO; không đặt API key ở frontend).
-- Lớp AI tùy chọn: chưa làm; ứng dụng không cần AI để học.
+- Chấm phỏng vấn bằng AI: chưa làm. Chấm thử bài viết vòng 2 bằng AI đã có nhưng **tắt mặc định** — xem mục dưới.
+- Kiểm thử trên iPhone/Safari thật (WebKit không có trong môi trường CI hiện tại).
+
+## Chấm thử bài viết bằng AI (tùy chọn)
+
+Bật trên Vercel → Project → Settings → Environment Variables:
+
+- `ANTHROPIC_API_KEY` — khóa API Anthropic (chỉ ở máy chủ, không bao giờ đưa vào frontend).
+- `SANSAN_GRADE_TOKEN` — mã truy cập tự đặt, ≥ 12 ký tự; đưa cho người học nhập ở **Cài đặt → Chấm thử bài viết bằng AI**.
+
+Redeploy sau khi đặt biến. Thiếu một trong hai biến thì `/api/grade` trả 503 và nút chấm AI không hiện. Mỗi lần chấm tốn phí API theo số token của đề + bài; không có giới hạn lượt theo người dùng — chỉ chia sẻ mã cho người tin cậy.

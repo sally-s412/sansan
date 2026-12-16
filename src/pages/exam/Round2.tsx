@@ -9,6 +9,7 @@ import { examActions } from '../../lib/examActions'
 import { formatClock, timeLeft, type WritingDraft } from '../../lib/examState'
 import { round2Outcome } from '../../lib/examScoring'
 import { download } from '../../lib/exporters'
+import { getGradeToken, gradeStatus, requestGrade, type AiGrade } from '../../lib/aiGrade'
 import { shuffled } from '../../lib/examState'
 import { BASE, fmtDate, PageHead, SimLabel, useFocusShell, useNow, usePrep, useProfile } from './shared'
 
@@ -204,6 +205,7 @@ function WritingReview({ task, draft, onExport, onReset, resetDialog }: { task: 
           {scored && task.kind === 'composite' && <button className="btn btn-sm" onClick={() => examActions.setRound2({ writing: total, practical: null })}>Dùng làm điểm viết trong máy tính vòng 2</button>}
         </section>
       </div>
+      <AiGradePanel task={task} draft={draft} />
       <section className="x-section">
         {draft.revealed ? <div className="x-card"><h2>Bài mẫu / dàn ý tham khảo</h2><div className="x-pre">{task.sample}</div></div>
           : <button className="btn" onClick={() => examActions.revealWriting(task.id)}>Xem bài mẫu tham khảo</button>}
@@ -215,6 +217,55 @@ function WritingReview({ task, draft, onExport, onReset, resetDialog }: { task: 
 }
 
 /* ---------------- Phòng phỏng vấn ---------------- */
+/** Chấm thử bằng AI (tùy chọn, cần mạng + máy chủ đã bật). Chỉ gửi khi người học bấm đồng ý; kết quả không lưu. */
+function AiGradePanel({ task, draft }: { task: WritingTask; draft: WritingDraft }) {
+  const [status, setStatus] = useState<'checking' | 'on' | 'off' | 'unreachable'>('checking')
+  const [consent, setConsent] = useState(false)
+  const [busy, setBusy] = useState(false)
+  const [error, setError] = useState<string | null>(null)
+  const [grade, setGrade] = useState<AiGrade | null>(null)
+  const abort = useRef<AbortController | null>(null)
+  const toast = useToast()
+  useEffect(() => { let live = true; void gradeStatus().then((s) => { if (live) setStatus(s) }); return () => { live = false; abort.current?.abort() } }, [])
+  if (status !== 'on') return null
+  const run = async () => {
+    setConsent(false); setBusy(true); setError(null)
+    abort.current = new AbortController()
+    const r = await requestGrade(task, draft.text, abort.current.signal)
+    setBusy(false)
+    if (r.ok) setGrade(r.grade); else setError(r.error)
+  }
+  const apply = () => { grade?.criteria.forEach((c, i) => examActions.selfScore(task.id, i, c.score)); toast('Đã điền điểm AI vào ô tự chấm — bạn vẫn có thể sửa.') }
+  return (
+    <section className="x-section x-card">
+      <h2>Chấm thử bằng AI <span className="small muted">(tham khảo)</span></h2>
+      {!getGradeToken() ? <p className="small muted">Cần nhập mã truy cập chấm AI trong <Link to="/cai-dat">Cài đặt</Link>.</p> : (
+        <>
+          {!grade && <p className="small muted">AI chấm theo đúng rubric của đề. Điểm chỉ để tham khảo, không thay Hội đồng chấm thi và có thể sai — luôn đối chiếu với hướng dẫn chấm và bài mẫu.</p>}
+          <div className="row">
+            <button className="btn" disabled={busy || draft.text.trim().length < 40} onClick={() => setConsent(true)}>{busy ? 'Đang chấm… (có thể mất 1–2 phút)' : grade ? 'Chấm lại' : 'Chấm thử bằng AI'}</button>
+            {busy && <button className="btn btn-ghost btn-sm" onClick={() => abort.current?.abort()}>Hủy</button>}
+          </div>
+          {error && <p className="small" role="alert">{error}</p>}
+          {grade && (
+            <div className="stack" aria-live="polite">
+              <p className="x-verdict"><b className="tnum">{grade.total}/{grade.max}</b> — điểm AI gợi ý</p>
+              <ol className="x-rubric">{grade.criteria.map((c) => <li key={c.label}><div className="spread"><b>{c.label}</b><span className="tnum">{c.score}/{c.points}</span></div><p className="small">{c.comment}</p></li>)}</ol>
+              {grade.overall && <p>{grade.overall}</p>}
+              {grade.strengths.length > 0 && <><b className="small">Điểm mạnh</b><ul className="small">{grade.strengths.map((x) => <li key={x}>{x}</li>)}</ul></>}
+              {grade.improvements.length > 0 && <><b className="small">Cần cải thiện</b><ul className="small">{grade.improvements.map((x) => <li key={x}>{x}</li>)}</ul></>}
+              <div className="row"><button className="btn btn-sm" onClick={apply}>Điền vào ô tự chấm</button><span className="small muted">Kết quả AI không được lưu; tải lại trang sẽ mất.</span></div>
+            </div>
+          )}
+        </>
+      )}
+      <ConfirmDialog open={consent} title="Gửi bài để AI chấm?" confirmLabel="Đồng ý gửi" onConfirm={() => void run()} onCancel={() => setConsent(false)}>
+        <p>Đề bài, rubric và <b>toàn bộ nội dung bài làm</b> sẽ được gửi qua máy chủ SanSan tới dịch vụ AI của Anthropic để chấm. SanSan không lưu bài trên máy chủ. Đừng gửi nếu bài có thông tin cá nhân hoặc nội dung bạn không muốn chia sẻ.</p>
+      </ConfirmDialog>
+    </section>
+  )
+}
+
 export function InterviewHome() {
   useDocumentTitle('Phỏng vấn mô phỏng')
   const prep = usePrep()
