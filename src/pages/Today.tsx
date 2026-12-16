@@ -9,13 +9,14 @@ import { useActiveProject } from '../lib/actions'
 import { dueReviews, nextSuggestion, REVIEW_RULE_TEXT } from '../lib/progress'
 import { Icon } from '../components/icons'
 import { Notice, useDocumentTitle } from '../components/ui'
-import { FlowArt } from '../components/art'
+import { InstallGuide } from '../components/pwa'
+import { profileById } from '../content/exam/profiles'
 import { BRAND } from '../config/brand'
 import { capstoneSteps } from './practice/capstoneSteps'
 import { formatDate } from '../lib/text'
 
 export function TodayPage() {
-  useDocumentTitle('Hôm nay')
+  useDocumentTitle('Trang chủ')
   const data = useData((d) => d)
   const project = useActiveProject()
   const path = PATHS.find((p) => p.id === data.onboarding.pathId)
@@ -32,37 +33,50 @@ export function TodayPage() {
   const capSteps = project ? capstoneSteps(project) : []
   const capDone = capSteps.filter((s) => s.done).length
   const lastRun = data.scenarioRuns[0]
+  const examActive = data.examPrep?.active ?? null
+  const lastAttempt = data.examPrep?.attempts[0]
+  const examDate = data.examPrep?.profile?.examDate ?? null
+  const examProfile = profileById(data.examPrep?.profile?.id)
 
   return (
     <div className="content">
-      <section className="hero card feature" style={{ marginBottom: 24 }}>
-        <div>
-          <div className="eyebrow">Hôm nay · {new Date().toLocaleDateString('vi-VN', { weekday: 'long', day: 'numeric', month: 'long' })}</div>
-          <h1>Chào {BRAND.learnerName}.</h1>
-          <p className="lede">Học nghiệp vụ báo chí – truyền hình theo cách một ê-kíp làm việc: biết ai làm gì, đầu vào – đầu ra là gì, ai duyệt, và tự tay làm hồ sơ sản xuất.</p>
-          {isNew ? (
-            <div className="row">
-              <Link className="btn btn-primary" to="/bat-dau">Chọn mục tiêu học (1 phút) <Icon name="arrowRight" /></Link>
-              <Link className="btn" to="/lo-trinh">Tự khám phá lộ trình</Link>
-            </div>
-          ) : suggestion ? (
-            <div className="stack" style={{ gap: 10 }}>
-              <div className="small muted">Bước tiếp theo gợi ý — {suggestion.reason}</div>
-              <div className="row">
-                <Link className="btn btn-primary" to={`/bai/${suggestion.lesson.id}`}>{data.progress[suggestion.lesson.id]?.readAt ? 'Tiếp tục' : 'Học'}: {suggestion.lesson.title} <Icon name="arrowRight" /></Link>
-              </div>
-            </div>
-          ) : (
-            <p>Bạn đã mở tất cả bài hiện có. Hãy làm hồ sơ capstone hoặc ôn tập.</p>
-          )}
-        </div>
-        <FlowArt />
-      </section>
+      <div className="page-head">
+        <div className="eyebrow">{new Date().toLocaleDateString('vi-VN', { weekday: 'long', day: 'numeric', month: 'long' })}</div>
+        <h1>Chào {BRAND.learnerName}.</h1>
+      </div>
 
-      <section className="card row" style={{ marginBottom: 24, justifyContent: 'space-between', borderColor: 'var(--accent)', background: 'var(--accent-soft)', flexWrap: 'wrap' }}>
-        <div><div className="eyebrow">VOV · VTC News</div><h2 style={{ margin: '6px 0' }}>Luyện thi tuyển viên chức</h2><p className="small muted" style={{ margin: 0 }}>Kiến thức chung, tiếng Anh, thi viết nghiệp vụ — học theo nguồn và ôn theo tiến độ.</p></div>
-        <Link className="btn btn-primary" to="/on-thi">Mở khu vực ôn thi <Icon name="arrowRight" /></Link>
+      <section className="x-home-grid" aria-label="Tiếp tục" style={{ marginBottom: 24 }}>
+        <div className={`x-continue-card${examActive ? ' is-quiet' : ''}`}>
+          <div>
+            <div className="eyebrow">Học viện</div>
+            {isNew ? (
+              <><h2>Bắt đầu học nghiệp vụ</h2><p className="small muted">Chọn mục tiêu để SanSan gợi ý lộ trình (1 phút).</p></>
+            ) : suggestion ? (
+              <><h2>{suggestion.lesson.title}</h2><p className="small muted">{suggestion.reason}</p></>
+            ) : (
+              <><h2>Đã mở tất cả bài hiện có</h2><p className="small muted">Ôn tập hoặc làm hồ sơ capstone.</p></>
+            )}
+          </div>
+          <Link className={`btn ${examActive ? '' : 'btn-primary'}`} to={isNew ? '/bat-dau' : suggestion ? `/bai/${suggestion.lesson.id}` : '/hoc-vien'}>
+            {isNew ? 'Chọn mục tiêu' : suggestion ? (data.progress[suggestion.lesson.id]?.readAt ? 'Tiếp tục học' : 'Học bài này') : 'Mở Học viện'} <Icon name="arrowRight" />
+          </Link>
+        </div>
+        <div className={`x-continue-card${examActive ? '' : ' is-quiet'}`}>
+          <div>
+            <div className="eyebrow">Ôn thi · {examProfile.agencyName}</div>
+            {examActive ? (
+              <><h2>{examActive.title}</h2><p className="small muted">{Object.keys(examActive.answers).length}/{examActive.questionIds.length} câu đã trả lời{examActive.deadlineAt ? ' · đồng hồ đang chạy' : ''}</p></>
+            ) : (
+              <><h2>{lastAttempt ? `Lần gần nhất: ${lastAttempt.correct}/${lastAttempt.questionIds.length}` : 'Thi tuyển viên chức VOV, VTC News'}</h2>
+                <p className="small muted">Ngày thi: {examDate ? new Date(examDate).toLocaleDateString('vi-VN') : 'chưa xác định'}{lastAttempt ? ` · ${lastAttempt.title}` : ' · Kiến thức chung, Tiếng Anh, nghiệp vụ vòng 2'}</p></>
+            )}
+          </div>
+          <Link className={`btn ${examActive ? 'btn-primary' : ''}`} to={examActive ? (examActive.mode === 'exam' ? '/on-thi/phong-thi' : '/on-thi/luyen') : '/on-thi'}>
+            {examActive ? 'Tiếp tục bài' : 'Mở Ôn thi'} <Icon name="arrowRight" />
+          </Link>
+        </div>
       </section>
+      <div style={{ marginBottom: 24 }}><InstallGuide compact /></div>
 
       <div className="grid grid-3">
         <section className="card" aria-labelledby="h-goal">

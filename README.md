@@ -75,13 +75,25 @@ src/
     search.ts, text.ts    tìm kiếm không dấu, định dạng
     exporters.ts          JSON, Markdown, CSV
   components/             UI dùng chung (dialog, toast, tabs, RowList…)
-  pages/                  các trang; pages/practice/ là công cụ thực hành
-  styles/tokens.css       design tokens sáng/tối
-  styles/app.css
-scripts/qa.mjs            QA trình duyệt end-to-end
+  pages/                  các trang; pages/practice/ là công cụ thực hành; pages/exam/ là Exam Studio
+  content/exam/           ngân hàng câu hỏi, hồ sơ vị trí, blueprint, đề cố định, đề vòng 2
+  lib/examState.ts, examActions.ts, examScoring.ts   phiên thi, nộp bài, chấm điểm
+  lib/pwa.ts, sw-template.js   PWA: đăng ký SW, cập nhật an toàn, cài app
+  styles/tokens.css       design tokens sáng/tối (docs/DESIGN_SYSTEM.md)
+  styles/app.css, exam.css
+scripts/qa.mjs            QA trình duyệt end-to-end (hồi quy)
+scripts/e2e/qa.mjs        E2E Exam Studio + PWA (5 kích thước, sáng/tối, offline, hai tab)
+scripts/e2e/update.mjs    luồng "Có phiên bản mới"
+scripts/exam-audit.mjs    kiểm định ngân hàng câu hỏi, đề cố định, vòng 2
+scripts/build-forms.mjs   phát hành thêm đề cố định (không sửa đề cũ)
+scripts/contrast-check.mjs, make-icons.mjs
 scripts/check-links.mjs   kiểm tra URL nguồn
 docs/                     brief, sổ nguồn, bản đồ chương trình, hướng dẫn nội dung, báo cáo QA
 ```
+
+## Cài như ứng dụng (PWA)
+
+Xem `docs/HUONG_DAN_CAI_DAT.md` (iPhone: Safari → Chia sẻ → Thêm vào MH chính; sao lưu/chuyển dữ liệu). Service worker chỉ có ở bản build (`npm run build && npm run preview`).
 
 ## Thêm hoặc sửa nội dung
 
@@ -93,4 +105,6 @@ Xem `docs/CONTENT_GUIDELINES.md`. Tóm tắt: sửa file trong `src/content/`, c
 - Đối chiếu nguồn (bị chặn mạng trong đợt xây dựng).
 - Phần pháp luật Việt Nam của M02.
 - Xuất PDF (dùng In của trình duyệt hoặc Markdown).
+- Đủ 5 đề cố định mỗi môn: hiện 3 (xem `docs/EXAM_PREP.md` — backlog câu hỏi).
+- Chấm bài viết/phỏng vấn bằng AI: chưa làm (cần backend bảo mật và phê duyệt PO; không đặt API key ở frontend).
 - Lớp AI tùy chọn: chưa làm; ứng dụng không cần AI để học.

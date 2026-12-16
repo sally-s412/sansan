@@ -31,6 +31,9 @@ export function createStore(debounceMs = 200): Store {
   let warning: string | null = null
   let timer: ReturnType<typeof setTimeout> | null = null
   let pending: Promise<void> | null = null
+  // Đồng bộ nhiều tab: tab vừa lưu báo cho tab khác đọc lại, tránh tab cũ ghi đè dữ liệu mới (vd. nộp bài hai lần).
+  const tabId = Math.random().toString(36).slice(2)
+  let channel: BroadcastChannel | null = null
   const listeners = new Set<() => void>()
   const emit = () => listeners.forEach((l) => l())
 
@@ -43,6 +46,7 @@ export function createStore(debounceMs = 200): Store {
     try {
       await backend.save(KEY, snapshot)
       status = { state: 'saved', at: new Date().toISOString() }
+      channel?.postMessage({ type: 'saved', from: tabId })
     } catch (e) {
       status = {
         state: 'error',
@@ -113,6 +117,17 @@ export function createStore(debounceMs = 200): Store {
         status = { state: 'saved', at: new Date().toISOString() }
       } catch {
         status = { state: 'error', message: 'Không đọc được dữ liệu đã lưu.' }
+      }
+      if (!given && typeof BroadcastChannel !== 'undefined') {
+        channel = new BroadcastChannel('sansan-store')
+        channel.onmessage = (ev: MessageEvent<{ type?: string; from?: string }>) => {
+          if (ev.data?.type !== 'saved' || ev.data.from === tabId || timer || !backend) return
+          void backend.load(KEY).then((raw) => {
+            if (raw === null || timer) return
+            const parsed = parseBackup(JSON.stringify(raw))
+            if (parsed.ok) { data = parsed.data; emit() }
+          }).catch(() => {})
+        }
       }
       emit()
     },
