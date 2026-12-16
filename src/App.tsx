@@ -26,6 +26,7 @@ const PlanTool = lazy(() => import('./pages/practice/PlanTool').then((m) => ({ d
 const CapstonePage = lazy(() => import('./pages/practice/Capstone').then((m) => ({ default: m.CapstonePage })))
 const ScenarioPage = lazy(() => import('./pages/practice/Scenario').then((m) => ({ default: m.ScenarioPage })))
 const NotebookPage = lazy(() => import('./pages/Notebook').then((m) => ({ default: m.NotebookPage })))
+const ExamPrepPage = lazy(() => import('./pages/ExamPrep').then((m) => ({ default: m.ExamPrepPage })))
 const SettingsPage = lazy(() => import('./pages/Settings').then((m) => ({ default: m.SettingsPage })))
 
 const NAV: { to: string; label: string; icon: IconName; end?: boolean }[] = [
@@ -33,6 +34,7 @@ const NAV: { to: string; label: string; icon: IconName; end?: boolean }[] = [
   { to: '/lo-trinh', label: 'Lộ trình', icon: 'path' },
   { to: '/toa-soan', label: 'Tòa soạn', icon: 'newsroom' },
   { to: '/thuc-hanh', label: 'Thực hành', icon: 'practice' },
+  { to: '/on-thi', label: 'Ôn thi', icon: 'list' },
   { to: '/so-tay', label: 'Sổ tay', icon: 'notebook' },
 ]
 
@@ -133,6 +135,7 @@ export function App() {
               <Route path="/thuc-hanh/tinh-huong/:scenarioId" element={<ScenarioPage />} />
               <Route path="/so-tay" element={<NotebookPage />} />
               <Route path="/so-tay/:tab" element={<NotebookPage />} />
+              <Route path="/on-thi/*" element={<ExamPrepPage />} />
               <Route path="/cai-dat" element={<SettingsPage />} />
               <Route path="*" element={<NotFound />} />
             </Routes>

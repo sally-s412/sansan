@@ -1,3 +1,4 @@
+import type { ExamPrep } from './examState'
 /** Lược đồ dữ liệu người học (lưu IndexedDB) + kiểm tra khi import + migration. */
 
 export const SCHEMA_VERSION = 1
@@ -85,6 +86,7 @@ export interface AppData {
   projects: Project[]
   activeProjectId: string | null
   onboarding: Onboarding
+  examPrep?: ExamPrep
 }
 
 export const emptyOnboarding = (): Onboarding => ({ done: false, skipped: false, goal: '', background: '', hoursPerWeek: '', pathId: '' })
@@ -167,7 +169,18 @@ const projectCheck = obj({
   snapshots: arr(obj({ id: str, at: str, label: str, data: str }), 50),
 })
 
+const examSubject = oneOf(['law', 'english'])
+const examMode = oneOf(['practice', 'exam'])
+const examAnswer: Check = (v,p,e) => { if(typeof v !== 'number' || !Number.isInteger(v) || v < 0 || v > 3) e.push(`${p}: đáp án không hợp lệ`) }
+const examSession = obj({ id:str, subject:examSubject, mode:examMode, title:str, questionIds:arr(str, 200), answers:record(examAnswer), checked:arr(str, 200), startedAt:num, deadlineAt:nullable(num), current:num })
+const examCheck = obj({
+  progress:record(obj({attempts:num, correct:num, lastCorrect:bool, lastAt:num})),
+  saved:arr(str), active:nullable(examSession),
+  attempts:arr(obj({id:str, subject:examSubject, mode:examMode, title:str, questionIds:arr(str,200), answers:record(examAnswer), correct:num, completedAt:num}), 500),
+  writing:record(obj({text:str, startedAt:num, deadlineAt:num, submittedAt:nullable(num), selfScores:record(num), revealed:bool})),
+})
 const dataCheck = obj({
+  examPrep: (v,p,e) => { if(v !== undefined) examCheck(v,p,e) },
   app: oneOf([APP_ID]),
   schemaVersion: num,
   progress: record(obj({

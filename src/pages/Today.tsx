@@ -59,6 +59,11 @@ export function TodayPage() {
         <FlowArt />
       </section>
 
+      <section className="card row" style={{ marginBottom: 24, justifyContent: 'space-between', borderColor: 'var(--accent)', background: 'var(--accent-soft)', flexWrap: 'wrap' }}>
+        <div><div className="eyebrow">VOV · VTC News</div><h2 style={{ margin: '6px 0' }}>Luyện thi tuyển viên chức</h2><p className="small muted" style={{ margin: 0 }}>Kiến thức chung, tiếng Anh, thi viết nghiệp vụ — học theo nguồn và ôn theo tiến độ.</p></div>
+        <Link className="btn btn-primary" to="/on-thi">Mở khu vực ôn thi <Icon name="arrowRight" /></Link>
+      </section>
+
       <div className="grid grid-3">
         <section className="card" aria-labelledby="h-goal">
           <h2 id="h-goal" style={{ fontSize: '1.1rem' }}>Mục tiêu</h2>
