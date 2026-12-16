@@ -1,5 +1,5 @@
 import { lazy, Suspense, useEffect, useRef, useState } from 'react'
-import { Link, NavLink, Route, Routes, useLocation } from 'react-router-dom'
+import { Link, Navigate, Route, Routes, useLocation } from 'react-router-dom'
 import { BrandMark, Icon, type IconName } from './components/icons'
 import { Notice, SaveIndicator, ToastProvider } from './components/ui'
 import { SearchDialog } from './components/SearchDialog'
@@ -8,6 +8,7 @@ import { store } from './lib/store'
 import { useSyncExternalStore } from 'react'
 import { TodayPage } from './pages/Today'
 import { NotFound } from './pages/NotFound'
+import { OfflineBadge, UpdateBanner } from './components/pwa'
 
 // Tải theo trang để giảm dung lượng lần mở đầu
 const OnboardingPage = lazy(() => import('./pages/Onboarding').then((m) => ({ default: m.OnboardingPage })))
@@ -27,19 +28,33 @@ const CapstonePage = lazy(() => import('./pages/practice/Capstone').then((m) => 
 const ScenarioPage = lazy(() => import('./pages/practice/Scenario').then((m) => ({ default: m.ScenarioPage })))
 const NotebookPage = lazy(() => import('./pages/Notebook').then((m) => ({ default: m.NotebookPage })))
 const ExamPrepPage = lazy(() => import('./pages/ExamPrep').then((m) => ({ default: m.ExamPrepPage })))
+const AcademyPage = lazy(() => import('./pages/Academy').then((m) => ({ default: m.AcademyPage })))
+const MePage = lazy(() => import('./pages/Me').then((m) => ({ default: m.MePage })))
+const InstallPage = lazy(() => import('./pages/Me').then((m) => ({ default: m.InstallPage })))
 const SettingsPage = lazy(() => import('./pages/Settings').then((m) => ({ default: m.SettingsPage })))
 
-const NAV: { to: string; label: string; icon: IconName; end?: boolean }[] = [
-  { to: '/', label: 'Hôm nay', icon: 'today', end: true },
-  { to: '/lo-trinh', label: 'Lộ trình', icon: 'path' },
-  { to: '/toa-soan', label: 'Tòa soạn', icon: 'newsroom' },
-  { to: '/thuc-hanh', label: 'Thực hành', icon: 'practice' },
-  { to: '/on-thi', label: 'Ôn thi', icon: 'list' },
-  { to: '/so-tay', label: 'Sổ tay', icon: 'notebook' },
+/** Kiến trúc thông tin 5 điểm. Route cũ giữ nguyên và được gán vào nhóm tương ứng. */
+const NAV: { to: string; label: string; icon: IconName; match: (p: string) => boolean }[] = [
+  { to: '/', label: 'Trang chủ', icon: 'home', match: (p) => p === '/' || p === '/bat-dau' },
+  { to: '/hoc-vien', label: 'Học viện', icon: 'academy', match: (p) => /^\/(hoc-vien|lo-trinh|bai|toa-soan)(\/|$)/.test(p) },
+  { to: '/on-thi', label: 'Ôn thi', icon: 'exam', match: (p) => /^\/on-thi(\/|$)/.test(p) },
+  { to: '/thuc-hanh', label: 'Studio', icon: 'studio', match: (p) => /^\/thuc-hanh(\/|$)/.test(p) },
+  { to: '/ca-nhan', label: 'Cá nhân', icon: 'user', match: (p) => /^\/(ca-nhan|so-tay|cai-dat)(\/|$)/.test(p) },
 ]
+const SIDEBAR_KEY = 'sansan.sidebar'
+const readCollapsed = () => { try { return localStorage.getItem(SIDEBAR_KEY) === 'collapsed' } catch { return false } }
+
+function NavItems({ path, className }: { path: string; className?: string }) {
+  return <>{NAV.map((n) => {
+    const active = n.match(path)
+    return <Link key={n.to} to={n.to} className={className} aria-current={active ? 'page' : undefined} title={n.label}><Icon name={n.icon} /> <span className="nav-label">{n.label}</span></Link>
+  })}</>
+}
 
 export function App() {
   const [searchOpen, setSearchOpen] = useState(false)
+  const [collapsed, setCollapsed] = useState(readCollapsed)
+  const toggleSidebar = () => setCollapsed((c) => { try { localStorage.setItem(SIDEBAR_KEY, c ? 'open' : 'collapsed') } catch { /* */ } return !c })
   const loc = useLocation()
   const warning = useSyncExternalStore(store.subscribe, store.warning)
   const loading = useSyncExternalStore(store.subscribe, () => store.status().state === 'loading')
@@ -76,41 +91,37 @@ export function App() {
   return (
     <ToastProvider>
       <a className="skip-link" href="#main">Bỏ qua tới nội dung</a>
-      <div className="shell">
+      <div className={`shell${collapsed ? ' is-collapsed' : ''}`}>
         <aside className="sidebar" aria-label="Điều hướng chính">
-          <Link to="/" className="brand">
-            <BrandMark />
-            <span>
-              <span className="brand-name">{BRAND.name}</span>
-              <br />
-              <span className="brand-sub">Journalism &amp; Broadcast Studio</span>
-            </span>
-          </Link>
-          <button className="search-trigger" onClick={() => setSearchOpen(true)}>
-            <Icon name="search" /> Tìm bài, thuật ngữ… <kbd>Ctrl K</kbd>
+          <div className="sidebar-top">
+            <Link to="/" className="brand" aria-label={BRAND.fullName}>
+              <BrandMark />
+              <span className="brand-text">
+                <span className="brand-name">{BRAND.name}</span>
+                <span className="brand-sub">Journalism &amp; Broadcast Studio</span>
+              </span>
+            </Link>
+          </div>
+          <button className="search-trigger" onClick={() => setSearchOpen(true)} aria-label="Tìm kiếm (Ctrl K)">
+            <Icon name="search" /> <span className="nav-label">Tìm kiếm</span> <kbd>Ctrl K</kbd>
           </button>
-          <nav className="nav">
-            {NAV.map((n) => (
-              <NavLink key={n.to} to={n.to} end={n.end}>
-                <Icon name={n.icon} /> {n.label}
-              </NavLink>
-            ))}
-          </nav>
+          <nav className="nav"><NavItems path={loc.pathname} /></nav>
           <div className="sidebar-foot">
-            <nav className="nav">
-              <NavLink to="/cai-dat"><Icon name="settings" /> Cài đặt &amp; dữ liệu</NavLink>
-            </nav>
-            <div style={{ padding: '4px 12px' }}><SaveIndicator /></div>
+            <div className="sidebar-status"><SaveIndicator /><OfflineBadge /></div>
+            <button className="nav-toggle" onClick={toggleSidebar} aria-expanded={!collapsed} aria-label={collapsed ? 'Mở rộng thanh bên' : 'Thu gọn thanh bên'}>
+              <Icon name="sidebar" /> <span className="nav-label">Thu gọn</span>
+            </button>
           </div>
         </aside>
 
         <header className="topbar">
-          <Link to="/" className="brand" aria-label={BRAND.fullName}><BrandMark /><span className="brand-name">{BRAND.name}</span></Link>
+          <Link to="/" className="brand" aria-label={BRAND.fullName}><BrandMark /><span className="brand-name">{NAV.find((n) => n.match(loc.pathname))?.label ?? BRAND.name}</span></Link>
+          <OfflineBadge />
           <button className="icon-btn" onClick={() => setSearchOpen(true)} aria-label="Tìm kiếm"><Icon name="search" /></button>
-          <Link className="icon-btn" to="/cai-dat" aria-label="Cài đặt và dữ liệu"><Icon name="settings" /></Link>
         </header>
 
         <main id="main" className="main" tabIndex={-1}>
+          <UpdateBanner />
           {warning && <div style={{ marginBottom: 16 }}><Notice kind="review">{warning}</Notice></div>}
           {loading ? (
             <p className="muted" role="status">Đang mở dữ liệu học tập…</p>
@@ -119,6 +130,7 @@ export function App() {
             <Routes>
               <Route path="/" element={<TodayPage />} />
               <Route path="/bat-dau" element={<OnboardingPage />} />
+              <Route path="/hoc-vien" element={<AcademyPage />} />
               <Route path="/lo-trinh" element={<PathPage />} />
               <Route path="/lo-trinh/:moduleId" element={<ModulePage />} />
               <Route path="/bai/:lessonId" element={<LessonPage />} />
@@ -136,6 +148,9 @@ export function App() {
               <Route path="/so-tay" element={<NotebookPage />} />
               <Route path="/so-tay/:tab" element={<NotebookPage />} />
               <Route path="/on-thi/*" element={<ExamPrepPage />} />
+              <Route path="/ca-nhan" element={<MePage />} />
+              <Route path="/ca-nhan/cai-app" element={<InstallPage />} />
+              <Route path="/ca-nhan/so-tay" element={<Navigate to="/so-tay" replace />} />
               <Route path="/cai-dat" element={<SettingsPage />} />
               <Route path="*" element={<NotFound />} />
             </Routes>
@@ -144,12 +159,7 @@ export function App() {
         </main>
 
         <nav className="bottom-nav" aria-label="Điều hướng chính">
-          {NAV.map((n) => (
-            <NavLink key={n.to} to={n.to} end={n.end}>
-              <Icon name={n.icon} />
-              {n.label}
-            </NavLink>
-          ))}
+          <NavItems path={loc.pathname} />
         </nav>
       </div>
       <SearchDialog open={searchOpen} onClose={() => setSearchOpen(false)} />

@@ -172,12 +172,20 @@ const projectCheck = obj({
 const examSubject = oneOf(['law', 'english'])
 const examMode = oneOf(['practice', 'exam'])
 const examAnswer: Check = (v,p,e) => { if(typeof v !== 'number' || !Number.isInteger(v) || v < 0 || v > 3) e.push(`${p}: đáp án không hợp lệ`) }
-const examSession = obj({ id:str, subject:examSubject, mode:examMode, title:str, questionIds:arr(str, 200), answers:record(examAnswer), checked:arr(str, 200), startedAt:num, deadlineAt:nullable(num), current:num })
+const opt = (c: Check): Check => (v, p, e) => { if (v !== undefined) c(v, p, e) }
+const optNullNum: Check = (v, p, e) => { if (v !== undefined && v !== null) num(v, p, e) }
+const examKind = opt(oneOf(['study', 'mock', 'random', 'review']))
+const examSession = obj({ id:str, subject:examSubject, mode:examMode, title:str, questionIds:arr(str, 200), answers:record(examAnswer), checked:arr(str, 200), startedAt:num, deadlineAt:nullable(num), current:num,
+  kind:examKind, formId:optStr, flagged:opt(arr(str, 200)), round1Id:optStr })
 const examCheck = obj({
   progress:record(obj({attempts:num, correct:num, lastCorrect:bool, lastAt:num})),
   saved:arr(str), active:nullable(examSession),
-  attempts:arr(obj({id:str, subject:examSubject, mode:examMode, title:str, questionIds:arr(str,200), answers:record(examAnswer), correct:num, completedAt:num}), 500),
+  attempts:arr(obj({id:str, subject:examSubject, mode:examMode, title:str, questionIds:arr(str,200), answers:record(examAnswer), correct:num, completedAt:num,
+    kind:examKind, formId:optStr, startedAt:opt(num), submittedBy:opt(oneOf(['user','timeout'])), round1Id:optStr}), 500),
   writing:record(obj({text:str, startedAt:num, deadlineAt:num, submittedAt:nullable(num), selfScores:record(num), revealed:bool})),
+  profile:opt(obj({id:str, englishExempt:(v,p,e)=>{ if(v!==null && typeof v!=='boolean') e.push(`${p}: cần true/false/null`) }, examDate:nullable(str), updatedAt:num})),
+  interviews:opt(arr(obj({id:str, questionIds:arr(str,100), answers:record(str), prepStartedAt:num, startedAt:nullable(num), deadlineAt:nullable(num), submittedAt:nullable(num), selfScores:record(num)}), 100)),
+  round2:opt(obj({writing:optNullNum, interview:optNullNum, practical:optNullNum})),
 })
 const dataCheck = obj({
   examPrep: (v,p,e) => { if(v !== undefined) examCheck(v,p,e) },

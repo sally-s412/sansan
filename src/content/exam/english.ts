@@ -2,7 +2,11 @@ import { question, type Question } from './types'
 type Row = [number, string, string, string, string, string, string]
 const group = (topic: string, rows: Row[], passage?: string): Question[] => rows.map(([n,prompt,correct,a,b,c,explanation]) => question('english', topic,n,'',prompt,correct,[a,b,c],explanation,passage))
 export const ENGLISH_TOPICS = [
-  {id:'grammar', name:'Ngữ pháp'}, {id:'vocabulary', name:'Từ vựng & collocations'}, {id:'reading', name:'Đọc hiểu'}, {id:'cloze', name:'Điền từ theo ngữ cảnh'},
+  {id:'grammar', name:'Ngữ pháp', desc:'Thì, câu điều kiện, bị động, mệnh đề quan hệ, đảo ngữ và cấu trúc thường gặp.'},
+  {id:'vocabulary', name:'Từ vựng & collocations', desc:'Từ vựng hành chính, báo chí và cụm từ cố định trong ngữ cảnh.'},
+  {id:'error', name:'Nhận diện lỗi sai', desc:'Tìm phần sai trong câu: hòa hợp chủ – vị, thì, giới từ, dạng từ.'},
+  {id:'reading', name:'Đọc hiểu', desc:'Đọc văn bản ngắn, xác định ý chính, chi tiết, từ trong ngữ cảnh và suy luận.'},
+  {id:'cloze', name:'Điền từ theo ngữ cảnh', desc:'Chọn từ đúng theo ngữ pháp và mạch văn của cả đoạn.'},
 ]
 const reading1 = 'A regional newsroom introduced a verification desk after several inaccurate stories had been shared online. Instead of publishing every report immediately, reporters now send doubtful claims to the desk. Two editors check the original source, contact relevant officials when necessary, and compare the evidence with previous reports. The process sometimes delays publication, but the number of corrections has fallen significantly. The editor-in-chief says speed remains important; however, accuracy must come first.'
 const reading2 = 'A public radio station surveyed listeners about a new morning programme. Most respondents wanted shorter segments, more practical information, and fewer repeated announcements. The producers tested a revised schedule for four weeks. During the trial, audience feedback was collected through email and telephone calls. Although the programme attracted more listeners, the station decided to review the schedule again before making permanent changes. The team also planned to improve access for listeners with disabilities.'
@@ -79,7 +83,7 @@ export const ENGLISH = [
 ], reading2),
 ...group('reading', [
 [9,'What was the original basis for the reporter’s proposed story?','A viral online post.','An official research paper.','A newspaper advertisement.','A television interview.','The reporter suggested a story based on a viral post.'],
-[10,'What did the school clarify?','The policy had changed, but the post exaggerated its effect.','No policy had ever changed.','The post was written by Mina.','The school had closed permanently.','Đáp án bám trực tiếp lời giải thích của trường.'],
+[10,'What did the school clarify?','The policy had changed, but the post exaggerated its effect.','No policy had changed, and the post was accurate.','The post was written by a teacher at the school.','The school had closed temporarily for repairs.','Đáp án bám trực tiếp lời giải thích của trường.'],
 [11,'What did Mina tell the reporter to distinguish?','Verified facts and opinions.','Text and photographs only.','Advertising and subscription fees.','Morning and evening news.','Mina yêu cầu phân biệt facts from opinions.'],
 [12,'What can be inferred about the final article?','It valued clarity and accuracy above attracting clicks.','It was published without verification.','It copied the viral post.','It generated no feedback.','Bài được khen vì giải thích rõ dù ít lượt nhấp hơn.'],
 ], reading3),

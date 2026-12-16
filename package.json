@@ -10,7 +10,10 @@
     "test": "vitest run",
     "check:content": "vitest run src/content",
     "check:links": "node scripts/check-links.mjs",
-    "preview": "vite preview"
+    "preview": "vite preview",
+    "check:exam": "node scripts/exam-audit.mjs",
+    "check:contrast": "node scripts/contrast-check.mjs",
+    "qa:e2e": "node scripts/e2e/qa.mjs"
   },
   "dependencies": {
     "@fontsource/be-vietnam-pro": "^5.3.0",

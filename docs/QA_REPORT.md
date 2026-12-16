@@ -1,41 +1,67 @@
-# Báo cáo QA
+# Báo cáo QA — Exam Studio V2 + PWA
 
-Ngày chạy: 2026-12-10. Môi trường: container Linux, Node 22, Chromium (Playwright) headless, bản build production (`vite build` + `vite preview`).
+Ngày chạy: **2026-12-16**. Môi trường: container Linux, Node 22, Chromium headless (Playwright), bản build production (`vite build` + `vite preview`, có service worker thật).
+
+> **Chưa xác nhận trên thiết bị iOS thật.** Không có iPhone/iPad và không có WebKit trong môi trường này; hành vi "Thêm vào Màn hình chính", lưu trữ của Safari và safe-area chỉ được kiểm bằng giả lập viewport Chromium.
 
 ## Tóm tắt
 
 | Kiểm tra | Lệnh | Kết quả |
 |---|---|---|
-| Kiểu TypeScript | `npx tsc -b` | Đạt, 0 lỗi |
-| Build production | `npm run build` | Đạt. JS đầu ~477 kB (gzip ~148 kB), các trang tải theo route (2–17 kB mỗi trang) |
-| Unit test + toàn vẹn nội dung | `npm test` | **35/35 đạt** (3 file) |
-| QA trình duyệt end-to-end | `node scripts/qa.mjs` | **41/41 đạt** |
-| Liên kết nguồn | `npm run check:links` | **0/15** phản hồi — môi trường không phân giải được tên miền (ENOTFOUND). Không phải lỗi liên kết đã xác nhận. |
-| Tương phản màu | tính theo công thức WCAG 2.x | 23/23 cặp chính ≥ 4.5:1 sau khi sửa (xem dưới) |
+| Kiểu TypeScript | `npx tsc -b` | **PASS** (0 lỗi) |
+| Build production | `npm run build` | **PASS** (JS đầu ~496 kB; trang Ôn thi tải theo route ~298 kB; `sw.js` sinh tự động, precache 44 tệp) |
+| Unit test | `npm test` | **PASS 57/57** (4 file; mới: `exam.test.ts` 22 test chấm điểm/ngưỡng/đề cố định/schema) |
+| Toàn vẹn nội dung học viện | `npm run check:content` | **PASS 7/7** |
+| Audit ngân hàng đề | `npm run check:exam` | **PASS** — 205 câu KTC (204 VERIFIED, 1 NEEDS_REVIEW), 180 câu TA, 6 đề cố định, 22 bài viết, 24 câu phỏng vấn; không câu NEEDS_REVIEW trong đề; không gợi ý độ dài đáp án; tổng điểm/thời lượng bài viết hợp lệ |
+| Tương phản màu | `npm run check:contrast` | **PASS 30/30** cặp (sáng + tối, WCAG 2.x) |
+| E2E V2 | `node scripts/e2e/qa.mjs` | **PASS 409 · FAIL 0 · NOT RUN 1** (WebKit) |
+| Cập nhật service worker | `node scripts/e2e/update.mjs` | **PASS 5/5** |
+| Hồi quy học viện (bộ cũ) | `node scripts/qa.mjs` | **PASS 41/41** |
+| Liên kết nguồn | `npm run check:links` | **NOT RUN thực chất** — 0/15 phản hồi do container không phân giải tên miền ngoài allowlist; không phải lỗi liên kết đã xác nhận |
+| WebKit (Safari engine) | trong `e2e/qa.mjs` | **NOT RUN** — không có binary WebKit |
+| Thiết bị iOS thật | — | **NOT RUN** |
+| Deploy production | Vercel | **NOT RUN** — xem "Chưa hoàn thành" |
 
-## Unit test (`src/**/*.test.ts`)
+## E2E V2 (`scripts/e2e/qa.mjs`)
 
-- **Nội dung** (`content.test.ts`): `validateContent()` không lỗi (ID duy nhất, tham chiếu tồn tại, tiên quyết không vòng lặp, quiz 3–5 câu và đáp án hợp lệ, rubric/công cụ/vai trò/mẫu tồn tại, `verified` chỉ khi nguồn đã mở); đủ 12 học phần và 12 bài; **không bài nào “ready” khi chưa có nguồn đã kiểm chứng**; mọi `checkedAt` là null; ≥ 4 loại workflow, ≥ 3 tình huống; luồng trực tiếp không có bước dựng; thời lượng ước tính không đồng loạt.
-- **Thư viện** (`lib.test.ts`): parse/cộng thời lượng (m:ss, h:mm:ss, “1p30”, mục thiếu/sai được báo, không tính là 0), so khung ±5 giây, front/back-time, ước tính âm tiết VO; lưu IndexedDB qua reload (fake-indexeddb); dữ liệu hỏng được giữ lại ở khóa riêng, không xóa; lỗi hết dung lượng có thông báo; import/export JSON kiểm tra schema/version, từ chối file sai, migrate từ v0; chống CSV injection; chấm quiz, tiến độ, lịch ôn; tìm kiếm không dấu.
-- **Kế hoạch** (`plan.test.ts`): số ngày, cảnh báo lịch (kết thúc trước bắt đầu, sau ngày phát, bắt đầu trước việc phụ thuộc, phụ thuộc đã xóa), phát hiện vòng lặp, đường găng, ngân sách VND + dự phòng + dòng sai.
+- **Bố cục**: 20 route × 5 chiều rộng (360, 390, 430, 768, 1440 px) × sáng/tối: không tràn ngang, có `h1`, theme áp dụng đúng; bottom nav ≤ 5 mục ở ≤ 900 px; không lỗi JS. Vùng chạm ≥ 44 px trên Trang chủ, Ôn thi, Thi thử.
+- **Phòng thi (390 px)**: ẩn chrome (focus mode); đồng hồ bắt đầu 60:00; không lộ đáp án trước khi nộp; reload giữ câu hiện tại và đáp án; bottom sheet 60 câu có nhãn trả lời/đánh dấu; nhảy câu; hộp xác nhận báo số câu chưa làm; kết quả có ngưỡng 30/60; không mở lại bài đã nộp.
+- **Desktop 1440**: bảng câu hỏi cố định bên phải.
+- **Hết giờ** (đồng hồ giả lập): tự nộp đúng một lần (`submittedBy: timeout`); mở lại app sau hạn → tự nộp và chuyển tới kết quả.
+- **Hai tab**: tab B thấy cùng phiên; khi tab A nộp, tab B tự rời phòng thi; chỉ một kết quả.
+- **Học**: phản hồi có nhãn chữ (không chỉ màu), đáp án đúng có nhãn.
+- **Vòng 2**: bài viết tự lưu qua reload, đếm chữ.
+- **PWA**: manifest đủ trường; 4 icon PNG; apple-touch-icon; không chặn zoom; SW điều khiển trang; **offline**: mở deep link `/on-thi/thi-thu`, hiện nhãn "Ngoại tuyến", vào phòng thi được.
+- **Bàn phím**: phím 2 / F / → trong phòng thi.
 
-## QA trình duyệt (`scripts/qa.mjs`)
+## Cập nhật SW (`scripts/e2e/update.mjs`)
 
-| # | Tiêu chí | Kết quả |
-|---|---|---|
-| 1a–c | Hôm nay không có tiến độ giả; chọn lộ trình; bỏ qua onboarding | Đạt |
-| 2a–d | Bài học có nguồn đọc; nhãn “chờ đối chiếu nguồn”; quiz chấm + giải thích (4 câu); có điểm | Đạt |
-| 3a–c | Ghi chú, bookmark, quiz/đã đọc còn sau reload | Đạt |
-| 4a–d | Panel bước workflow có người làm/đầu vào/đầu ra; bài liên quan đúng; mở trang vai trò; luồng trực tiếp không có bước dựng | Đạt |
-| 5, 5a–c | Tạo hồ sơ; sắp cảnh bằng nút, lưu qua reload; pitch còn sau reload; kịch bản ước tính thời lượng VO | Đạt |
-| 6a–f | Rundown cộng đúng 1:30 + 1:45 = 3:15; báo vượt/thiếu; báo mục thiếu/sai định dạng; đổi thứ tự bằng bàn phím/nút | Đạt |
-| 7a–b | Tình huống có hệ quả và debrief | Đạt |
-| 8a–c | Xuất Markdown; JSON sai bị từ chối an toàn; import backup hợp lệ | Đạt |
-| 9a–b | Tìm có dấu/không dấu (4/4); không có kết quả vẫn dùng được | Đạt |
-| 10 | 390 / 768 / 1440 px × sáng / tối: không tràn ngang trên 9 trang chính, theme áp dụng; bottom nav 5 mục ở 390 px; Tab đầu tiên vào “Bỏ qua tới nội dung” | Đạt |
-| — | Không lỗi runtime trong console | Đạt |
+Đang thi: không hiện banner cập nhật → sau khi nộp: hiện "Có phiên bản mới" → bấm Cập nhật: tải lại → chỉ còn cache bản mới → dữ liệu học tập giữ nguyên.
 
-### Lỗi tìm thấy và đã sửa trong đợt QA
+## Lỗi tìm thấy và đã sửa trong đợt V2
+
+1. **Trang tự tải lại ở lần mở đầu tiên** (phát hiện bởi bộ hồi quy cũ): `clients.claim()` của SW phát `controllerchange` → app reload, có thể cắt ngang người đang làm bài. Sửa: chỉ reload khi người dùng đã bấm "Cập nhật".
+2. **Deep link offline không mở được**: request module có header `Origin` → `Vary` làm trượt cache. Sửa: `ignoreVary: true`; thêm `index.html` vào precache.
+3. **Đua giữa nộp bài và điều hướng**: nộp hai lần/kết quả trống ở tab thứ hai. Sửa: `finish()` idempotent theo id phiên, cờ `done`, đồng bộ đa tab bằng BroadcastChannel.
+4. **Đồng hồ hiện "1:00:00"** thay vì "60:00". Sửa `formatClock`.
+5. **Gợi ý độ dài đáp án** ở câu NQ14-3. Sửa phương án nhiễu.
+6. **Footer phòng thi chật ở 360 px**: chuyển nút bảng câu hỏi lên header; thêm nhãn truy cập "Câu trước/Câu tiếp".
+7. Tên app/phím tắt trong sidebar bị cắt; tiêu đề hồ sơ lặp "Ôn chung · Ôn chung".
+
+## Ảnh chụp
+
+Trước: `before/`; sau: `after/` (35 ảnh: 390/1440 × sáng/tối cho 7 trang chính, phòng thi 390/1440, bottom sheet, xác nhận nộp, kết quả, luyện tập, trình soạn bài viết, phòng thi offline) — lưu trong scratchpad của phiên, không commit vào repo.
+
+## Chưa hoàn thành / rủi ro còn lại
+
+- Chưa đủ **5 đề cố định/môn** (mới 3/môn). Backlog: +96 câu KTC, +120 câu TA (chi tiết `docs/EXAM_PREP.md`).
+- Không có chấm AI cho vòng 2 (cần backend bảo mật + PO duyệt).
+- Không đồng bộ đám mây; dữ liệu nằm trên thiết bị — cần sao lưu JSON định kỳ (`docs/HUONG_DAN_CAI_DAT.md`).
+- Chưa kiểm WebKit/iOS thật; chưa deploy production từ môi trường này.
+
+---
+
+## Phụ lục: đợt QA 2026-12-10 (học viện v1)
 
 1. **Tràn ngang 105 px ở 390 px** trên mọi trang: cột grid `1fr` bị nới theo tên app không xuống dòng ở topbar. Sửa: `minmax(0, 1fr)`, topbar mobile hiện tên ngắn.
 2. **Tab đầu tiên không vào skip link**: app tự focus `main` ngay lần tải đầu. Sửa: chỉ focus `main` khi đổi trang.

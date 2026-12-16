@@ -1,8 +1,12 @@
+import type { Round2Track } from './profiles'
+export type WritingSection = { title:string; points:number; minutes:number; task:string }
 export type WritingTask = {
  id:string; title:string; format:string; minutes:number; scenario:string; instructions:string[]; criteria:{label:string; points:number; guidance:string}[]; sample:string; tips:string[]
+ /** skill: bài kỹ năng ngắn; composite: đề mô phỏng bài thi viết 180 phút */
+ kind?:'skill'|'composite'; tracks?:Round2Track[]; materials?:{title:string; body:string}[]; sections?:WritingSection[]
 }
 const criteria = (items: [string,number,string][]) => items.map(([label,points,guidance])=>({label,points,guidance}))
-export const WRITING: WritingTask[] = [
+const WRITING_V1: WritingTask[] = [
 {
  id:'W01',title:'Viết tin nhanh cho báo điện tử',format:'Tin 180–250 chữ',minutes:35,
  scenario:'Tình huống giả định: Sáng 15/12, Sở Giao thông đô thị thành phố A thử nghiệm tuyến xe buýt điện E01 nối nhà ga trung tâm với khu đại học. Theo thông cáo, tuyến dài 12 km, 14 điểm dừng, hoạt động 6h–21h, tần suất 15 phút/chuyến giờ cao điểm. Giai đoạn thử nghiệm kéo dài 30 ngày, miễn phí tuần đầu. Một hành khách cho biết muốn có thêm hướng dẫn tại điểm dừng. Sở chưa công bố chi phí vận hành.',
@@ -60,7 +64,7 @@ export const WRITING: WritingTask[] = [
  tips:['Đừng biến tỷ lệ phản hồi thành tỷ lệ toàn bộ người học.','Tuân thủ Điều 33 Luật Báo chí về phỏng vấn.']
 },
 ]
-export const INTERVIEW = [
+export const INTERVIEW_V1 = [
  { prompt:'Vì sao bạn muốn trở thành biên tập viên tại VTC News/VOV?', hint:'Nêu động lực nghề nghiệp, vai trò phục vụ công chúng, kinh nghiệm thật và điểm cần học; không chỉ nói muốn ổn định.' },
  { prompt:'Bạn phát hiện một con số sai trong bài đã xuất bản. Bạn làm gì trong 15 phút đầu?', hint:'Báo BTV phụ trách, dừng lan truyền, xác minh, quy trình cải chính và lưu hồ sơ; không tự ý giấu lỗi.' },
  { prompt:'Kể một lần bạn điều phối một dự án nhiều phòng ban và xử lý bất đồng.', hint:'STAR: bối cảnh, nhiệm vụ, hành động của chính bạn, kết quả đo được; liên hệ phối hợp PV–BTV–kỹ thuật.' },
@@ -68,3 +72,9 @@ export const INTERVIEW = [
  { prompt:'VOV và báo điện tử phục vụ công chúng như thế nào trong môi trường đa nền tảng?', hint:'Nêu đúng chức năng VOV hiện hành, nội dung cốt lõi thống nhất, cách kể theo nền tảng, khả năng tiếp cận và trách nhiệm.' },
  { prompt:'AI có thể hỗ trợ biên tập ở khâu nào và rủi ro là gì?', hint:'Hỗ trợ đề cương, rà soát, tóm tắt; con người xác minh, kiểm bản quyền, bảo mật, chịu trách nhiệm trước xuất bản.' },
 ]
+
+export const V1_META: Record<string, Pick<WritingTask,'kind'|'tracks'>> = {
+ W01:{kind:'skill',tracks:['reporter','editor']}, W02:{kind:'skill',tracks:['editor']}, W03:{kind:'skill',tracks:['editor','reporter','admin']},
+ W04:{kind:'skill',tracks:['radio']}, W05:{kind:'skill',tracks:['editor','radio','reporter']}, W06:{kind:'composite',tracks:['editor','reporter','radio']}, W07:{kind:'skill',tracks:['reporter','editor']},
+}
+export { WRITING_V1 }
