@@ -1,7 +1,9 @@
 import { LAW as LAW_V1 } from './law'
 import { LAW_V2 } from './law2'
+import { LAW_V3 } from './law3'
 import { ENGLISH as ENGLISH_V1 } from './english'
 import { ENGLISH_V2 } from './english2'
+import { ENGLISH_V3, ENGLISH_HARD } from './english3'
 import type { CognitiveType, Difficulty, Question, Subject } from './types'
 
 /** Câu bị gắn NEEDS_REVIEW: chưa đối chiếu được với toàn văn trong đợt rà soát V2 — không vào đề tính điểm. */
@@ -15,6 +17,7 @@ const SCENARIO = /^(Một |Viên chức (đang|đã|có|bị|muốn|đạt|quả
 
 function classify(q: Question): { difficulty: Difficulty; cognitive: CognitiveType } {
   if (q.subject === 'english') {
+    if (ENGLISH_HARD.has(q.id)) return { difficulty: 3, cognitive: q.topic === 'error' ? 'apply' : 'concept' }
     if (q.topic === 'reading' && /main idea|mainly|inferred|mean by|closest in meaning/i.test(q.prompt)) return { difficulty: 3, cognitive: 'concept' }
     if (q.topic === 'reading' || q.topic === 'cloze') return { difficulty: 2, cognitive: 'apply' }
     return { difficulty: q.topic === 'error' ? 2 : 1, cognitive: 'apply' }
@@ -44,8 +47,8 @@ function enrich(list: Question[]): Question[] {
   })
 }
 
-export const LAW = enrich([...LAW_V1, ...LAW_V2])
-export const ENGLISH = enrich([...ENGLISH_V1, ...ENGLISH_V2])
+export const LAW = enrich([...LAW_V1, ...LAW_V2, ...LAW_V3])
+export const ENGLISH = enrich([...ENGLISH_V1, ...ENGLISH_V2, ...ENGLISH_V3])
 export const QUESTIONS = [...LAW, ...ENGLISH]
 export const BY_ID = new Map(QUESTIONS.map((q) => [q.id, q]))
 export const bank = (subject: Subject): Question[] => (subject === 'law' ? LAW : ENGLISH)

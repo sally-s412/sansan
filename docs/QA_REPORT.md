@@ -54,10 +54,9 @@ Trước: `before/`; sau: `after/` (35 ảnh: 390/1440 × sáng/tối cho 7 tran
 
 ## Chưa hoàn thành / rủi ro còn lại
 
-- Chưa đủ **5 đề cố định/môn** (mới 3/môn). Backlog: +96 câu KTC, +120 câu TA (chi tiết `docs/EXAM_PREP.md`).
-- Không có chấm AI cho vòng 2 (cần backend bảo mật + PO duyệt).
+- Chấm AI vòng 2: đã có code + unit test với API giả lập và E2E giao diện với route giả lập; **chưa chạy thật với khóa API** (môi trường này không có khóa). Chưa chấm AI phỏng vấn; không giới hạn lượt theo người dùng (chỉ có mã truy cập chung).
 - Không đồng bộ đám mây; dữ liệu nằm trên thiết bị — cần sao lưu JSON định kỳ (`docs/HUONG_DAN_CAI_DAT.md`).
-- Chưa kiểm WebKit/iOS thật; chưa deploy production từ môi trường này.
+- Chưa kiểm WebKit/iOS thật (chưa xác nhận trên thiết bị iOS thật).
 
 ---
 
@@ -110,3 +109,20 @@ npx vite preview --port 4173 &
 node scripts/qa.mjs http://localhost:4173 ./qa-shots
 npm test
 ```
+
+## Đợt 2 — đủ 5 đề/môn + chấm AI (16/12/2026, nhánh `feat/exam-v2-backlog`)
+
+| Hạng mục | Lệnh | Kết quả |
+|---|---|---|
+| Type check | `npx tsc -b` (nay gồm cả `api/`) | **PASS** |
+| Build | `npm run build` | **PASS** (SDK Anthropic không nằm trong bundle trình duyệt) |
+| Unit test | `npm test` | **PASS 63/63** (thêm 6 test `api/_lib/grade-core.test.ts`: tắt khi thiếu env, sai mã → 401 không gọi API, bắt buộc đồng ý, giới hạn kích thước, kẹp điểm/bù tiêu chí, xử lý từ chối) |
+| Nội dung | `npm run check:content` | **PASS** |
+| Audit đề | `npm run check:exam` | **PASS** — 315 câu KTC (314 VERIFIED, 1 NEEDS_REVIEW), 300 câu TA, 10 đề cố định (KTC-01…05, TA-01…05), đề 01–03 giữ nguyên byte |
+| Tương phản | `npm run check:contrast` | **PASS** |
+| E2E V2 | `node scripts/e2e/qa.mjs` | **PASS 409 · FAIL 0 · NOT RUN 1** (WebKit). Đã sửa test chập chờn "mở lại sau hạn" (ngủ 500 ms → chờ điều hướng); trước khi sửa: 1/3 lần đạt |
+| Cập nhật PWA | `node scripts/e2e/update.mjs` | **PASS 5/5** |
+| Hồi quy | `node scripts/qa.mjs` | **PASS 41/41** |
+| E2E chấm AI (route giả lập, 390px) | script tạm trong scratchpad | **PASS 6/6**: lưu mã, kiểm tra máy chủ, hỏi đồng ý trước khi gửi, gửi đúng mã/rubric/bài, hiện điểm, điền vào ô tự chấm, ẩn khi máy chủ tắt |
+| Chấm AI với khóa thật | — | **NOT RUN** (không có khóa trong môi trường) |
+| WebKit / iPhone thật | — | **NOT RUN** — chưa xác nhận trên thiết bị iOS thật |

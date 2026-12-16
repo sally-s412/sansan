@@ -34,5 +34,5 @@ export default defineConfig({
   base: '/',
   plugins: [react(), serviceWorker()],
   build: { target: ['es2020', 'safari14', 'chrome90'], cssTarget: ['safari14'] },
-  test: { environment: 'node', include: ['src/**/*.test.ts'] },
+  test: { environment: 'node', include: ['src/**/*.test.ts', 'api/**/*.test.ts'] },
 })
