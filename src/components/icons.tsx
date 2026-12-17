@@ -70,10 +70,10 @@ export function Icon({ name, label, size }: { name: IconName; label?: string; si
 export function BrandMark() {
   return (
     <svg className="brand-mark" viewBox="0 0 64 64" aria-hidden="true">
-      <rect width="64" height="64" rx="14" fill="var(--ink)" />
-      <rect x="12" y="18" width="40" height="28" rx="5" fill="none" stroke="var(--bg)" strokeWidth="4" />
-      <circle cx="46" cy="14" r="5" fill="#2F64EF" />
-      <path d="M22 38h20M22 30h12" stroke="#5FD4C4" strokeWidth="4" strokeLinecap="round" />
+      <rect width="64" height="64" rx="16" fill="#0A7C76" />
+      <rect x="12" y="18" width="40" height="28" rx="5" fill="none" stroke="#fff" strokeWidth="4" />
+      <circle cx="46" cy="14" r="5" fill="#FF8A3D" />
+      <path d="M22 38h20M22 30h12" stroke="#FFC83D" strokeWidth="4" strokeLinecap="round" />
     </svg>
   )
 }

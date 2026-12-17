@@ -126,3 +126,16 @@ npm test
 | E2E chấm AI (route giả lập, 390px) | script tạm trong scratchpad | **PASS 6/6**: lưu mã, kiểm tra máy chủ, hỏi đồng ý trước khi gửi, gửi đúng mã/rubric/bài, hiện điểm, điền vào ô tự chấm, ẩn khi máy chủ tắt |
 | Chấm AI với khóa thật | — | **NOT RUN** (không có khóa trong môi trường) |
 | WebKit / iPhone thật | — | **NOT RUN** — chưa xác nhận trên thiết bị iOS thật |
+
+## Đợt 3 — giao diện "Sóng tươi" + đồng bộ thiết bị (17/12/2026, bản build cục bộ)
+| Kiểm tra | Kết quả |
+|---|---|
+| `tsc -b` | PASS |
+| `npm test` (73 test, gồm 6 test API đồng bộ + 4 test mã hóa/xung đột) | PASS |
+| check:content / check:exam | PASS |
+| check:contrast (38 cặp màu, sáng + tối) | PASS |
+| Hồi quy `scripts/qa.mjs` 41/41, `update.mjs` 5/5 | PASS |
+| E2E `scripts/e2e/qa.mjs` Chromium (3 lần liên tiếp) | PASS 409 / FAIL 0 / NOT RUN 1 (WebKit) |
+| Đồng bộ 2 trình duyệt (API giả lập): tạo mã, máy chủ chỉ nhận bản mã, A đẩy → B nhận, xung đột, giải quyết, ngắt | PASS 7/7 |
+| Đồng bộ với Upstash Redis thật trên production | NOT RUN — cần kết nối Redis trên Vercel |
+| iPhone/Safari thật | NOT RUN — chưa xác nhận trên thiết bị iOS thật |

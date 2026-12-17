@@ -1,42 +1,47 @@
 /*
- * SanSan design tokens — "Premium Editorial Academy".
- * Light: ivory / porcelain + navy ink, cobalt tiết chế, teal cho trạng thái tích cực.
- * Dark: deep navy (không dùng đen tuyệt đối), thiết kế riêng chứ không đảo màu.
+ * SanSan design tokens — "Sóng tươi" (V3).
+ * Light: nền trắng bạc hà, mực xanh rêu đậm, teal là màu hành động, cam là màu năng lượng (thi thử, đồng hồ, điểm nhấn).
+ * Dark: xanh rêu đêm, thiết kế riêng chứ không đảo màu.
  * Tỷ lệ tương phản được kiểm bằng scripts/contrast-check.mjs (xem docs/DESIGN_SYSTEM.md).
  */
 :root {
   --font-sans: 'Be Vietnam Pro', Inter, system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+  --pop: #ff8a3d;          /* cam: nền nút thi thử, chữ màu mực */
+  --pop-ink: #a84300;
+  --on-pop: #12302d;
+  --pop-soft: #ffe9d9;
+  --sun: #ffc83d;
   --font-mono: ui-monospace, 'SF Mono', Menlo, Consolas, monospace;
 
-  --bg: #f6f4ef;           /* ivory */
+  --bg: #f3f8f7;           /* ivory */
   --surface: #ffffff;       /* porcelain */
-  --surface-2: #efece5;
-  --surface-3: #e4e0d6;
-  --ink: #101c33;           /* navy ink */
-  --ink-2: #3a465c;
-  --ink-3: #596376;
-  --line: #e0dbd0;
-  --line-strong: #bdb6a8;
+  --surface-2: #eaf3f1;
+  --surface-3: #d8e8e5;
+  --ink: #12302d;           /* navy ink */
+  --ink-2: #36524e;
+  --ink-3: #56706c;
+  --line: #dce8e5;
+  --line-strong: #b5cbc7;
 
-  --accent: #2550d0;        /* cobalt */
-  --accent-strong: #1b3fa8;
-  --accent-soft: #e6ecfb;
+  --accent: #0a7c76;        /* cobalt */
+  --accent-strong: #07605b;
+  --accent-soft: #d7f0ec;
   --on-accent: #ffffff;
 
-  --positive: #0a6f63;      /* teal */
-  --positive-soft: #dcf1ec;
-  --review: #835000;
-  --review-soft: #fbefd6;
-  --review-line: #e3a840;
+  --positive: #19723f;      /* teal */
+  --positive-soft: #ddf3e6;
+  --review: #8a4b00;
+  --review-soft: #fff1d6;
+  --review-line: #f0b44c;
   --danger: #b42318;
-  --danger-soft: #fbe6e3;
+  --danger-soft: #fde7e4;
   --tally: #d6336c;
 
-  --radius-s: 8px;
-  --radius: 12px;
-  --radius-l: 18px;
-  --shadow-1: 0 1px 2px rgba(16, 28, 51, 0.05);
-  --shadow-2: 0 10px 32px rgba(16, 28, 51, 0.12);
+  --radius-s: 12px;
+  --radius: 20px;
+  --radius-l: 28px;
+  --shadow-1: 0 1px 2px rgba(18, 48, 45, 0.06);
+  --shadow-2: 0 14px 36px rgba(18, 48, 45, 0.14);
   --focus: 0 0 0 2px var(--bg), 0 0 0 4px var(--accent);
 
   --sidebar-w: 248px;
@@ -54,26 +59,31 @@
 }
 
 :root[data-theme='dark'] {
-  --bg: #0b1322;            /* deep navy */
-  --surface: #111b2e;
-  --surface-2: #17233a;
-  --surface-3: #1f2d48;
-  --ink: #e9edf5;
-  --ink-2: #bcc6d8;
-  --ink-3: #97a3ba;
-  --line: #24324e;
-  --line-strong: #3a4b70;
-  --accent: #8aa9ff;
-  --accent-strong: #adc3ff;
-  --accent-soft: #1b2a52;
-  --on-accent: #0b1322;
-  --positive: #5fd0c0;
-  --positive-soft: #10333a;
-  --review: #f0b74e;
-  --review-soft: #352910;
-  --review-line: #a77418;
-  --danger: #ff8f85;
-  --danger-soft: #3b1a1c;
+  --pop: #ff9a57;
+  --pop-ink: #ffb07f;
+  --on-pop: #12302d;
+  --pop-soft: #3d2410;
+  --sun: #f5c451;
+  --bg: #0d1f1e;            /* deep navy */
+  --surface: #13292a;
+  --surface-2: #1a3434;
+  --surface-3: #224142;
+  --ink: #e8f4f2;
+  --ink-2: #bdd5d1;
+  --ink-3: #95b1ac;
+  --line: #24403f;
+  --line-strong: #3a5d5b;
+  --accent: #5ed3c8;
+  --accent-strong: #8be3da;
+  --accent-soft: #12403e;
+  --on-accent: #062120;
+  --positive: #6fd99c;
+  --positive-soft: #123a26;
+  --review: #f2bb5a;
+  --review-soft: #3a2a0f;
+  --review-line: #a8761c;
+  --danger: #ff9289;
+  --danger-soft: #3e1b1b;
   --shadow-1: 0 1px 2px rgba(0, 0, 0, 0.35);
   --shadow-2: 0 12px 36px rgba(0, 0, 0, 0.5);
   color-scheme: dark;

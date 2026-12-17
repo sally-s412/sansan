@@ -5,11 +5,13 @@ import { formatDateTime } from '../lib/text'
 import type { ModuleAvailability, LessonStatus } from '../content/types'
 import { AVAILABILITY_LABEL } from '../content/modules'
 import { LESSON_STATUS_LABEL } from '../content'
+import { useSync } from '../lib/syncRunner'
 
 export function SaveIndicator() {
   const s = useSaveStatus()
+  const sv = useSync()
   const text =
-    s.state === 'loading' ? 'Đang tải…' : s.state === 'saving' ? 'Đang lưu…' : s.state === 'saved' ? `Đã lưu trên trình duyệt` : s.message
+    s.state === 'loading' ? 'Đang tải…' : s.state === 'saving' ? 'Đang lưu…' : s.state === 'saved' ? (sv.state ? (sv.phase === 'syncing' ? 'Đang đồng bộ…' : sv.phase === 'ok' || sv.phase === 'idle' ? 'Đã lưu · đồng bộ bật' : 'Đã lưu · chưa đồng bộ được') : 'Đã lưu trên máy này') : s.message
   return (
     <span className="save" data-state={s.state} role="status" aria-live="polite" title={s.state === 'saved' ? formatDateTime(s.at) : undefined}>
       <span className="dot" aria-hidden="true" />

@@ -47,3 +47,10 @@ Thay đổi theo route. Không route cũ nào bị xóa; dữ liệu học tập
 - Ngân hàng đề: Kiến thức chung 205 → **315** câu (+110: Luật Viên chức, TT24, NĐ 232/233/234, Luật Báo chí 126/2025 qua OCR đã soát, Hiến pháp, QĐ 16 về VOV); Tiếng Anh 180 → **300** câu (+6 bài đọc, +4 đoạn điền từ). Thêm đề cố định **KTC-04, KTC-05, TA-04, TA-05** (đề cũ không đổi).
 - Vòng 2: **chấm thử bằng AI** tùy chọn qua `/api/grade` (Vercel Function, khóa chỉ ở máy chủ, cần mã truy cập, hỏi đồng ý mỗi lần, kết quả không lưu). Cài đặt có ô nhập mã và nút kiểm tra máy chủ.
 - `vercel.json`: rewrite SPA loại trừ `/api/`; service worker bỏ qua `/api/`.
+
+## Đợt 3 — giao diện "Sóng tươi" và đồng bộ thiết bị (17/12/2026)
+- Giao diện: bảng màu mới (nền trắng bạc hà, teal cho hành động, cam cho thi thử/năng lượng), logo/icon PWA mới, nút bo tròn, thẻ bo 20–28px, bỏ nhãn chữ in hoa toàn app.
+- Trang chủ dựng lại: một ô "Việc tiếp theo" lớn (có họa tiết sóng phát thanh), 4 lối tắt (Thi thử, Ôn câu sai, Học viện, Viết vòng 2), tiến độ gọn; bỏ khối cảnh báo dài (còn một dòng dẫn tới sổ nguồn).
+- Ôn thi và Học viện: ô "Việc tiếp theo" lên đầu; hồ sơ ôn thi chuyển xuống dưới.
+- Đồng bộ giữa thiết bị bằng mã riêng tư, mã hóa đầu-cuối (`/api/sync`, Upstash Redis). Cài đặt có mục tạo mã/nhập mã/xử lý xung đột/ngắt đồng bộ; Cá nhân có lối vào "Đồng bộ thiết bị".
+- Sửa lỗi: mở app nguội sau khi bài thi đã hết giờ có thể không tự nộp (kiểm tra chạy trước khi dữ liệu nạp xong); thay đổi trong 200 ms cuối trước khi đóng app được ghi ngay; thanh trên cùng trên điện thoại bị kéo cao ở trang ít nội dung.

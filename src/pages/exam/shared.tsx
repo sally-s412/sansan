@@ -47,13 +47,13 @@ export function Meter({ value, label }: { value: number; label?: string }) {
   return <div className="x-meter" role="progressbar" aria-label={label} aria-valuenow={value} aria-valuemin={0} aria-valuemax={100}><span style={{ width: `${Math.min(100, Math.max(0, value))}%` }} /></div>
 }
 
-export function PageHead({ eyebrow = 'Ôn thi', title, lede, back, actions }: { eyebrow?: string; title: string; lede?: ReactNode; back?: { to: string; label: string }; actions?: ReactNode }) {
+export function PageHead({ eyebrow, title, lede, back, actions }: { eyebrow?: string; title: string; lede?: ReactNode; back?: { to: string; label: string }; actions?: ReactNode }) {
   return (
     <header className="x-head">
       {back && <Link to={back.to} className="x-back"><Icon name="arrowLeft" /> {back.label}</Link>}
       <div className="x-head-row">
         <div>
-          <div className="eyebrow">{eyebrow}</div>
+          {eyebrow && <div className="eyebrow">{eyebrow}</div>}
           <h1>{title}</h1>
           {lede && <p className="lede">{lede}</p>}
         </div>
