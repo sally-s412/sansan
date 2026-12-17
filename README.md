@@ -107,6 +107,7 @@ Xem `docs/CONTENT_GUIDELINES.md`. Tóm tắt: sửa file trong `src/content/`, c
 - Xuất PDF (dùng In của trình duyệt hoặc Markdown).
 - Chấm phỏng vấn bằng AI: chưa làm. Chấm thử bài viết vòng 2 bằng AI đã có nhưng **tắt mặc định** — xem mục dưới.
 - Kiểm thử trên iPhone/Safari thật (WebKit không có trong môi trường CI hiện tại).
+- Tài khoản đăng nhập: không làm theo lựa chọn của chủ sản phẩm — đồng bộ dùng mã riêng tư (xem dưới).
 
 ## Chấm thử bài viết bằng AI (tùy chọn)
 
@@ -116,3 +117,13 @@ Bật trên Vercel → Project → Settings → Environment Variables:
 - `SANSAN_GRADE_TOKEN` — mã truy cập tự đặt, ≥ 12 ký tự; đưa cho người học nhập ở **Cài đặt → Chấm thử bài viết bằng AI**.
 
 Redeploy sau khi đặt biến. Thiếu một trong hai biến thì `/api/grade` trả 503 và nút chấm AI không hiện. Mỗi lần chấm tốn phí API theo số token của đề + bài; không có giới hạn lượt theo người dùng — chỉ chia sẻ mã cho người tin cậy.
+
+## Đồng bộ giữa thiết bị (không tài khoản)
+
+Người học bật ở **Cá nhân → Đồng bộ thiết bị**: SanSan tạo một mã 20 ký tự, nhập mã đó trên máy khác để học tiếp cùng tiến độ.
+
+- Dữ liệu được nén và **mã hóa AES-GCM trong trình duyệt** bằng khóa suy ra từ mã (HKDF). Máy chủ chỉ nhận `SHA-256(mã)` và bản mã hóa — không đọc được dữ liệu, không khôi phục được mã.
+- Tự đồng bộ khi mở app, khi có mạng lại, khi rời app và khoảng 15 giây sau mỗi thay đổi. Nếu hai máy cùng sửa trước khi đồng bộ, app **không tự ghi đè** mà hỏi người học giữ bản nào.
+- Giới hạn: khoảng 1 MB sau nén cho mỗi mã; 40 yêu cầu/phút/IP; dữ liệu tự hết hạn sau 365 ngày không ghi.
+
+**Bật trên Vercel:** Project → Storage (Marketplace) → tạo **Upstash for Redis** (gói miễn phí) và kết nối với project. Vercel tự thêm `KV_REST_API_URL` và `KV_REST_API_TOKEN` (cũng chấp nhận `UPSTASH_REDIS_REST_URL`/`UPSTASH_REDIS_REST_TOKEN`). Redeploy. Chưa kết nối thì `/api/sync` trả 503 và mục đồng bộ báo "Máy chủ chưa bật đồng bộ".

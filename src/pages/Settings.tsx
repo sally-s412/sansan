@@ -1,4 +1,4 @@
-import { useRef, useState, useSyncExternalStore } from 'react'
+import { useEffect, useRef, useState, useSyncExternalStore } from 'react'
 import { BRAND } from '../config/brand'
 import { LESSONS, learnableLessons, readyLessons } from '../content'
 import { MODULES } from '../content/modules'
@@ -7,6 +7,7 @@ import { actions } from '../lib/actions'
 import { backupJson, download } from '../lib/exporters'
 import { setTheme, useTheme, type ThemePref } from '../lib/prefs'
 import { getGradeToken, gradeStatus, setGradeToken } from '../lib/aiGrade'
+import { SyncPanel } from '../components/SyncPanel'
 import { parseBackup, SCHEMA_VERSION } from '../lib/schema'
 import { store } from '../lib/store'
 import { ConfirmDialog, Notice, SaveIndicator, useDocumentTitle, useToast } from '../components/ui'
@@ -24,6 +25,7 @@ export function SettingsPage() {
   const [resetOpen, setResetOpen] = useState(false)
   const [gradeToken, setTokenInput] = useState(getGradeToken)
   const [aiStatus, setAiStatus] = useState<string | null>(null)
+  useEffect(() => { if (location.hash) document.getElementById(location.hash.slice(1))?.scrollIntoView() }, [])
 
   const onFile = async (f: File | undefined) => {
     setErrors(null)
@@ -51,10 +53,15 @@ export function SettingsPage() {
         <p className="small muted">Tùy chọn giao diện lưu trong localStorage. Hiệu ứng chuyển động tự tắt nếu hệ điều hành bật “giảm chuyển động”.</p>
       </section>
 
+      <section className="card stack section" id="dong-bo">
+        <h2 style={{ fontSize: '1.15rem' }}>Đồng bộ giữa các thiết bị</h2>
+        <SyncPanel />
+      </section>
+
       <section className="card stack section">
         <h2 style={{ fontSize: '1.15rem' }}>Dữ liệu học tập</h2>
         <Notice kind="info">
-          <p>Ghi chú, bài làm, hồ sơ và tiến độ được lưu <b>trên trình duyệt này</b> (IndexedDB), <b>chưa đồng bộ</b> giữa thiết bị và không có tài khoản. Xóa dữ liệu trình duyệt hoặc dùng chế độ riêng tư có thể làm mất dữ liệu — hãy sao lưu định kỳ. SanSan không cam kết lưu trữ vĩnh viễn.</p>
+          <p>Ghi chú, bài làm, hồ sơ và tiến độ được lưu <b>trên trình duyệt này</b> (IndexedDB). Nếu bật đồng bộ ở trên, một bản đã mã hóa được gửi lên máy chủ để các máy khác tải về. Vẫn nên sao lưu định kỳ — SanSan không cam kết lưu trữ vĩnh viễn.</p>
         </Notice>
         <p className="small">Nơi lưu hiện tại: <b>{backend === 'indexeddb' ? 'IndexedDB của trình duyệt' : backend === 'memory' ? 'Bộ nhớ tạm (sẽ mất khi đóng tab)' : '…'}</b> · <SaveIndicator /> · phiên bản dữ liệu {SCHEMA_VERSION}</p>
         <div className="row">

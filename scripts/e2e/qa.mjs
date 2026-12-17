@@ -116,6 +116,8 @@ for (const theme of ['light', 'dark']) for (const [w, h] of WIDTHS) {
   await page.goto(BASE + '/on-thi/thi-thu', { waitUntil: 'networkidle' })
   await page.getByRole('button', { name: 'Bắt đầu' }).first().click()
   await page.waitForURL('**/on-thi/phong-thi')
+  // Chờ bài thi được ghi xuống IndexedDB trước khi rời trang (ghi là bất đồng bộ; điều hướng ngay có thể hủy giao dịch).
+  await page.waitForFunction(async () => { const db = await new Promise((res) => { const r = indexedDB.open('sansan-studio'); r.onsuccess = () => res(r.result) }); const tx = db.transaction(db.objectStoreNames[0], 'readonly'); const v = await new Promise((res) => { const r = tx.objectStore(db.objectStoreNames[0]).get('app-data'); r.onsuccess = () => res(r.result) }); return !!v?.examPrep?.active }, null, { timeout: 5000 })
   await page.goto(BASE + '/', { waitUntil: 'networkidle' })
   await page.clock.fastForward(61 * 60_000)
   await page.goto(BASE + '/on-thi', { waitUntil: 'networkidle' })

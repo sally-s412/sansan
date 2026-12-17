@@ -1,5 +1,6 @@
 import { Link } from 'react-router-dom'
 import { Icon } from '../../components/icons'
+import { OnAir } from '../../components/OnAir'
 import { useDocumentTitle } from '../../components/ui'
 import { LAW, ENGLISH, readyBank } from '../../content/exam'
 import { formsOf } from '../../content/exam/forms'
@@ -26,45 +27,29 @@ export function Hub() {
 
   return (
     <div className="x-page">
-      <PageHead title="Ôn thi viên chức" lede="Học theo chủ đề có giải thích, thi thử đúng format công bố, luyện viết và phỏng vấn vòng 2." />
+      <PageHead title="Ôn thi viên chức" lede="Thi thử đúng format, học theo chủ đề và luyện vòng 2." />
 
-      <section className="x-profile" aria-labelledby="h-profile">
-        <div className="x-profile-main">
-          <div className="eyebrow">Hồ sơ ôn thi</div>
-          <h2 id="h-profile">{profile.agency === 'CHUNG' ? profile.position : `${profile.agencyName} · ${profile.position}`}</h2>
-          {notice ? <p className="small muted">{notice.basis}. Nhận hồ sơ: {notice.filingWindow}.</p> : <p className="small muted">Chưa gắn với một thông báo cụ thể.</p>}
-          <dl className="x-facts">
-            <div><dt>Ngày thi</dt><dd>{choice?.examDate ? new Date(choice.examDate).toLocaleDateString('vi-VN') : 'Chưa xác định'}</dd></div>
-            <div><dt>Tiếng Anh</dt><dd>{englishExempt ? 'Bạn đã đánh dấu được miễn' : 'Có luyện (mặc định)'}</dd></div>
-            <div><dt>Vòng 2</dt><dd>{profile.round2Available ? TRACK_LABEL[profile.track] : 'Không có trong SanSan'}</dd></div>
-          </dl>
-        </div>
-        <Link className="btn" to={BASE + '/ho-so'}><Icon name="edit" /> {choice ? 'Đổi hồ sơ' : 'Chọn vị trí dự tuyển'}</Link>
-      </section>
-
-      <section className="x-continue" aria-label="Tiếp tục">
+      <section className={`x-hero${active ? '' : ' is-pop'}`} aria-label="Tiếp tục">
+        <OnAir />
         {active ? (
-          <div className="x-continue-card">
-            <div><div className="eyebrow">{sessionKind(active) === 'mock' ? 'Bài thi đang làm' : 'Phiên luyện đang dở'}</div>
-              <h2>{active.title}</h2>
-              <p className="small muted">{Object.keys(active.answers).length}/{active.questionIds.length} câu đã trả lời{active.deadlineAt ? ` · hạn nộp ${new Date(active.deadlineAt).toLocaleTimeString('vi-VN', { hour: '2-digit', minute: '2-digit' })}` : ''}</p></div>
-            <Link className="btn btn-primary" to={BASE + (active.mode === 'exam' ? '/phong-thi' : '/luyen')}>Tiếp tục <Icon name="arrowRight" /></Link>
-          </div>
+          <>
+            <p className="x-hero-kicker">{sessionKind(active) === 'mock' ? 'Bài thi đang làm' : 'Phiên luyện đang dở'}</p>
+            <h2>{active.title}</h2>
+            <p className="x-hero-note">Đã trả lời {Object.keys(active.answers).length}/{active.questionIds.length} câu{active.deadlineAt ? `, hạn nộp ${new Date(active.deadlineAt).toLocaleTimeString('vi-VN', { hour: '2-digit', minute: '2-digit' })}` : ''}</p>
+            <Link className="btn btn-lg btn-primary" to={BASE + (active.mode === 'exam' ? '/phong-thi' : '/luyen')}>Tiếp tục</Link>
+          </>
         ) : (
-          <div className="x-continue-card">
-            <div><div className="eyebrow">Vòng 1 · 60 câu / 60 phút mỗi phần</div>
-              <h2>{lastMock ? 'Thi thử đề tiếp theo' : 'Làm bài thi thử đầu tiên'}</h2>
-              <p className="small muted">{lastMock ? `Lần gần nhất: ${lastMock.title} — ${lastMock.correct}/${lastMock.questionIds.length} câu đúng (${fmtDate(lastMock.completedAt)}).` : 'Đề cố định đủ 60 câu đã đối chiếu nguồn, có đồng hồ, không hiện đáp án trước khi nộp.'}</p></div>
-            <div className="row">
-              <Link className="btn btn-primary" to={BASE + '/thi-thu'}>Thi thử <Icon name="arrowRight" /></Link>
-              <Link className="btn" to={BASE + '/kien-thuc'}>Tiếp tục học</Link>
-            </div>
-          </div>
+          <>
+            <p className="x-hero-kicker">Vòng 1: 60 câu trong 60 phút mỗi phần</p>
+            <h2>{lastMock ? 'Thi thử đề tiếp theo' : 'Làm bài thi thử đầu tiên'}</h2>
+            <p className="x-hero-note">{lastMock ? `Lần gần nhất ${lastMock.correct}/${lastMock.questionIds.length} câu đúng (${fmtDate(lastMock.completedAt)}).` : 'Đề cố định, có đồng hồ, chỉ hiện đáp án sau khi nộp.'}</p>
+            <div className="row"><Link className="btn btn-lg btn-pop" to={BASE + '/thi-thu'}>Thi thử</Link><Link className="btn btn-lg btn-ghost" to={BASE + '/kien-thuc'}>Học theo chủ đề</Link></div>
+          </>
         )}
       </section>
 
       <section className="x-section" aria-labelledby="h-groups">
-        <div className="x-section-head"><h2 id="h-groups">Ba nhóm ôn tập</h2></div>
+        <div className="x-section-head"><h2 id="h-groups">Môn ôn tập</h2></div>
         <div className="x-groups">
           {subjects.map(({ subject, bank, desc }) => {
             const learned = bank.filter((q) => prep.progress[q.id]).length
@@ -94,6 +79,20 @@ export function Hub() {
             ) : <Link className="btn btn-sm" to={BASE + '/vong-2'}>Xem {WRITING.length} đề báo chí (tham khảo)</Link>}
           </article>
         </div>
+      </section>
+
+      <section className="x-profile x-section" aria-labelledby="h-profile">
+        <div className="x-profile-main">
+          <div className="eyebrow">Hồ sơ ôn thi</div>
+          <h2 id="h-profile">{profile.agency === 'CHUNG' ? profile.position : `${profile.agencyName} · ${profile.position}`}</h2>
+          {notice ? <p className="small muted">{notice.basis}. Nhận hồ sơ: {notice.filingWindow}.</p> : <p className="small muted">Chưa gắn với một thông báo cụ thể.</p>}
+          <dl className="x-facts">
+            <div><dt>Ngày thi</dt><dd>{choice?.examDate ? new Date(choice.examDate).toLocaleDateString('vi-VN') : 'Chưa xác định'}</dd></div>
+            <div><dt>Tiếng Anh</dt><dd>{englishExempt ? 'Bạn đã đánh dấu được miễn' : 'Có luyện (mặc định)'}</dd></div>
+            <div><dt>Vòng 2</dt><dd>{profile.round2Available ? TRACK_LABEL[profile.track] : 'Không có trong SanSan'}</dd></div>
+          </dl>
+        </div>
+        <Link className="btn" to={BASE + '/ho-so'}><Icon name="edit" /> {choice ? 'Đổi hồ sơ' : 'Chọn vị trí dự tuyển'}</Link>
       </section>
 
       {prep.attempts.length > 0 && (

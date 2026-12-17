@@ -32,7 +32,7 @@
 .x-profile h2 { font-size: 1.25rem; margin: 2px 0 4px; }
 .x-profile-main { flex: 1 1 360px; min-width: 0; }
 .x-facts { display: grid; grid-template-columns: repeat(auto-fit, minmax(96px, 1fr)); gap: 10px 20px; margin: 12px 0 0; }
-.x-facts dt { font-size: 0.72rem; text-transform: uppercase; letter-spacing: 0.06em; color: var(--ink-3); font-weight: 600; }
+.x-facts dt { font-size: 0.85rem; color: var(--ink-3); font-weight: 600; }
 .x-facts dd { margin: 2px 0 0; font-weight: 600; }
 .x-groups { display: grid; gap: 14px; grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr)); }
 .x-group { display: flex; flex-direction: column; gap: 10px; padding: 18px; background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); }
@@ -84,7 +84,7 @@
 
 /* Question & options (dùng chung luyện tập / phòng thi) */
 .x-q-meta { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; margin-bottom: 10px; }
-.x-qno { font-weight: 700; font-size: 0.82rem; letter-spacing: 0.06em; text-transform: uppercase; color: var(--ink-3); }
+.x-qno { font-weight: 700; font-size: 0.82rem; color: var(--ink-3); }
 .x-prompt { font-size: 1.12rem; font-weight: 600; line-height: 1.5; margin: 0 0 14px; padding: 0; max-width: 72ch; }
 .x-options { border: 0; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 10px; min-width: 0; }
 .x-option { position: relative; display: flex; gap: 12px; align-items: flex-start; padding: 12px 14px; min-height: 52px; border: 1.5px solid var(--line); border-radius: 12px; background: var(--surface); cursor: pointer; transition: border-color var(--motion-fast) var(--ease), background var(--motion-fast) var(--ease); flex-wrap: wrap; }
@@ -147,7 +147,7 @@
 .x-room { min-height: 100dvh; display: flex; flex-direction: column; background: var(--bg); }
 .x-room-head { position: sticky; top: 0; z-index: 20; display: flex; align-items: center; gap: 12px; padding: calc(var(--safe-top) + 8px) calc(16px + var(--safe-right)) 8px calc(16px + var(--safe-left)); background: color-mix(in srgb, var(--surface) 95%, transparent); backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px); border-bottom: 1px solid var(--line); }
 .x-room-title { display: flex; flex-direction: column; min-width: 0; flex: 1; line-height: 1.25; }
-.x-room-subject { font-size: 0.74rem; text-transform: uppercase; letter-spacing: 0.06em; color: var(--ink-3); font-weight: 700; }
+.x-room-subject { font-size: 0.85rem; color: var(--ink-3); font-weight: 700; }
 .x-room-code { font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .x-room-count { display: inline-flex; align-items: center; gap: 6px; min-height: var(--tap); padding: 0 8px; border: 0; border-radius: 10px; background: none; font-size: 0.9rem; color: var(--ink-2); white-space: nowrap; cursor: pointer; }
 .x-room-count:hover { background: var(--surface-2); }
@@ -236,7 +236,7 @@ dialog.x-sheet::backdrop { background: rgba(8, 14, 28, 0.55); }
 .x-result.is-fail .x-verdict, .x-verdict.is-fail { color: var(--review); }
 .x-stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(110px, 1fr)); gap: 10px; }
 .x-stat { display: flex; flex-direction: column; padding: 10px 12px; border-radius: 10px; background: var(--surface-2); }
-.x-stat-label { font-size: 0.76rem; color: var(--ink-3); text-transform: uppercase; letter-spacing: 0.05em; font-weight: 600; }
+.x-stat-label { font-size: 0.85rem; color: var(--ink-3); font-weight: 600; }
 .x-stat-value { font-size: 1.4rem; font-variant-numeric: tabular-nums; }
 .x-stat-sub { font-size: 0.8rem; color: var(--ink-3); }
 .x-topic-table { display: grid; gap: 8px; padding: 14px 16px; background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); }

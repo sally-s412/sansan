@@ -11,6 +11,7 @@ import { InterviewHome, InterviewSessionPage, Round2Hub, WritingStudio } from '.
 import { LibraryPage } from './exam/Library'
 import { NotFound } from './NotFound'
 import '../styles/exam.css'
+import { useSaveStatus } from '../lib/store'
 
 /**
  * Khu Ôn thi (Exam Studio). Route cũ (/on-thi, /kien-thuc, /tieng-anh, /thi-viet, /thi-viet/:id, /on-lai,
@@ -19,10 +20,13 @@ import '../styles/exam.css'
 export function ExamPrepPage() {
   const nav = useNavigate()
   // Mở app sau khi bài thi đã quá hạn (khóa máy, tắt app, offline): tự nộp đúng một lần rồi mở kết quả.
+  // Chờ dữ liệu nạp xong từ IndexedDB rồi mới kiểm tra (trước đây có thể chạy trên dữ liệu trống khi mở app nguội).
+  const loaded = useSaveStatus().state !== 'loading'
   useEffect(() => {
+    if (!loaded) return
     const r = examActions.finishExpired()
     if (r) nav(`/on-thi/ket-qua/${r.id}?het-gio=1`, { replace: true })
-  }, [nav])
+  }, [nav, loaded])
   return (
     <Routes>
       <Route index element={<Hub />} />

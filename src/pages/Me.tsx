@@ -7,6 +7,7 @@ import { useData, store } from '../lib/store'
 import { backupJson, download } from '../lib/exporters'
 import { offlineReadiness, requestPersist, isStandalone, usePwa } from '../lib/pwa'
 import { profileById } from '../content/exam/profiles'
+import { useSync } from '../lib/syncRunner'
 
 const backupNow = () => download(`sansan-sao-luu-${new Date().toISOString().slice(0, 10)}.json`, backupJson(store.get()), 'application/json')
 
@@ -16,7 +17,9 @@ export function MePage() {
   const toast = useToast()
   const d = useData((x) => x)
   const prep = d.examPrep
+  const sv = useSync()
   const items: { to: string; icon: IconName; title: string; sub: string }[] = [
+    { to: '/cai-dat#dong-bo', icon: 'refresh', title: 'Đồng bộ thiết bị', sub: sv.state ? (sv.phase === 'conflict' ? 'Cần chọn bản dữ liệu muốn giữ' : sv.phase === 'error' ? 'Chưa đồng bộ được — mở để xem' : 'Đang bật · học tiếp trên máy khác bằng mã đồng bộ') : 'Chưa bật · dùng một mã để học trên nhiều máy' },
     { to: '/so-tay', icon: 'notebook', title: 'Sổ tay', sub: `${d.notes.length} ghi chú · ${d.bookmarks.length} mục đã lưu · thuật ngữ, bài làm, nguồn` },
     { to: '/on-thi/lich-su', icon: 'history', title: 'Lịch sử làm bài', sub: `${prep?.attempts.length ?? 0} lần luyện/thi thử` },
     { to: '/on-thi/on-lai', icon: 'bookmark', title: 'Câu hỏi đã lưu & câu sai', sub: `${prep?.saved.length ?? 0} câu đã lưu` },
@@ -27,7 +30,7 @@ export function MePage() {
   ]
   return (
     <div className="content reading">
-      <div className="page-head"><div className="eyebrow">Cá nhân</div><h1>Không gian của bạn</h1><p className="lede">Dữ liệu học tập lưu trên thiết bị này, không có tài khoản và chưa đồng bộ giữa thiết bị.</p></div>
+      <div className="page-head"><h1>Không gian của bạn</h1><p className="lede">{sv.state ? "Dữ liệu được lưu trên máy này và đồng bộ bằng mã riêng của bạn." : "Dữ liệu đang lưu trên máy này. Bật đồng bộ để học tiếp trên máy khác."}</p></div>
       <ul className="x-menu">
         {items.map((i) => <li key={i.to}><Link to={i.to}><Icon name={i.icon} /><span><b>{i.title}</b><span className="small muted">{i.sub}</span></span><Icon name="arrowRight" /></Link></li>)}
       </ul>

@@ -118,6 +118,12 @@ export function createStore(debounceMs = 200): Store {
       } catch {
         status = { state: 'error', message: 'Không đọc được dữ liệu đã lưu.' }
       }
+      // Rời trang/ẩn app: ghi ngay thay đổi đang chờ (debounce) để không mất khi người dùng đóng app ngay sau thao tác.
+      if (!given && typeof window !== 'undefined') {
+        const flushNow = () => { if (timer) { clearTimeout(timer); pending = persist() } }
+        window.addEventListener('pagehide', flushNow)
+        document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden') flushNow() })
+      }
       if (!given && typeof BroadcastChannel !== 'undefined') {
         channel = new BroadcastChannel('sansan-store')
         channel.onmessage = (ev: MessageEvent<{ type?: string; from?: string }>) => {

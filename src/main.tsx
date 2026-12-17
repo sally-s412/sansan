@@ -10,10 +10,12 @@ import './styles/app.css'
 import { App } from './App'
 import { applyTheme } from './lib/prefs'
 import { store } from './lib/store'
+import { startAutoSync } from './lib/syncRunner'
 import { registerPwa } from './lib/pwa'
 
 applyTheme()
 void store.init()
+startAutoSync()
 registerPwa()
 
 // Phát hiện bàn phím ảo (visualViewport) để không che nút trên mobile
